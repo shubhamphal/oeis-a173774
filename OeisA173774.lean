@@ -1276,7 +1276,7 @@ private lemma genHarmonic_two_mod_p {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
       simp only [F, Nat.cast_pow]
       refine pow_ne_zero 2 ?_
       rw [Ne, ZMod.natCast_eq_zero_iff]
-      exact mt hp.dvd_factorial.mp (by omega)
+      exact mt (Nat.Prime.dvd_factorial hp).mp (by omega)
     have hterm_int : ∀ r ∈ Finset.Icc 1 (p - 1), ∃ m : ℕ, F = r ^ 2 * m := by
       intro r hr
       rw [Finset.mem_Icc] at hr
@@ -5631,7 +5631,7 @@ private lemma coprime_r_centralBinom {p r : ℕ} (hp : p.Prime) (hr1 : 1 ≤ r) 
     refine hp.coprime_iff_not_dvd.mpr fun hd => ?_
     have hfac := Nat.choose_mul_factorial_mul_factorial (by omega : r ≤ 2 * r)
     have hdvd : p ∣ Nat.factorial (2 * r) := hfac ▸ dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hd _) _
-    have := hp.dvd_factorial.mp hdvd
+    have := (Nat.Prime.dvd_factorial hp).mp hdvd
     omega
   have hc : IsCoprime (p : ℤ) ((r : ℤ) ^ 3 * (Nat.choose (2 * r) r : ℤ) ^ 3) :=
     (Nat.isCoprime_iff_coprime.mpr hcop_r).pow_right.mul_right
