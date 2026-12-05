@@ -1,0 +1,1170 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\leandecl}[1]{\texttt{\frenchspacing #1}}
+
+\title[A prime-power cubic-binomial supercongruence of Zhi-Wei Sun]{Proof of a prime-power cubic-binomial\\ supercongruence of Zhi-Wei Sun (OEIS A173774)}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11A07, 11B65; Secondary 05A10, 05A19, 11B68}
+\keywords{Supercongruences, central binomial coefficients, WZ method, Chu--Vandermonde identity, Kummer's theorem, harmonic and Bernoulli numbers, OEIS A173774}
+
+\raggedbottom
+
+\begin{document}
+
+\begin{abstract}
+Define the truncated cubic-binomial sum $S(N) = \sum_{k=0}^{N} (21k + 8) \binom{2k}{k}^{3}$ for $N \ge 0$ and the associated arithmetic-mean sequence $a(n) = n^{-1} S(n - 1)$ for $n \ge 1$ (OEIS A173774), for which Kasper Andersen established the exact factorization $a(n) = 4 \binom{2n}{n} b(n)$ with $b(n) = \sum_{k=0}^{n-1} \binom{n - 1 + k}{k}^{2}$ (OEIS A112029). We prove unconditionally Zhi-Wei Sun's prime-power supercongruence asserting that for every prime $p$ and every integer $a \ge 1$ with $p^{a} \equiv 1 \pmod{3}$, one has $S(\lfloor 2 p^{a} / 3 \rfloor) \equiv 8 p^{a} \pmod{p^{a + 5 + (-1)^{p}}}$, covering all three arithmetic regimes ($p \equiv 1 \pmod{3}$ with arbitrary $a \ge 1$, odd $p \equiv 2 \pmod{3}$ with even $a \ge 2$, and $p = 2$ with even $a \ge 2$). For $p = 2$ and $a = 2b$ ($b \ge 1$) we establish the sharper two-term congruence $S(\lfloor 2^{2b + 1} / 3 \rfloor) \equiv 8 \cdot 2^{2b} + 2^{2b + 6} \pmod{2^{2b + 7}}$, showing that the exponent $a + 6$ is exact for every $b \ge 1$, and we confirm sharpness of the odd-prime exponent $a + 4$ in both odd residue classes modulo $3$. The proof combines a new quadratic second-difference Chu--Vandermonde identity for $3 b(2M + 1)$ ($p^{a} = 3M + 1$) with a degree-three $p$-adic expansion of the resulting closed-form binomial factor and a strong-induction Vandermonde block divisibility lemma that gains the missing $p^{b}$ factor for $p \equiv 2 \pmod{3}$ ($a = 2b$) without cross-term cancellation. Via a symmetric cubic-binomial reduction for $S(n - 1)$ and a one-parameter polynomial deformation of the Zeilberger and Amdeberhan--Zeilberger series for $\zeta(2)$, we deduce for every prime $p \equiv 1 \pmod{3}$ the one-third-interval supercongruence $\sum_{r=1}^{(p - 1)/3} (21r - 8) r^{-3} \binom{2r}{r}^{-3} \equiv 0 \pmod{p^{2}}$, a full-block congruence for $S(np - 1) - p S(n - 1)$ modulo $p^{5}$ for all primes $p \ge 5$ and $n \ge 1$, the companion harmonic supercongruence $\sum_{r=1}^{(p - 1)/3} ((21r - 8)(H_{2r - 1} - H_{r - 1}) - 7/2) r^{-3} \binom{2r}{r}^{-3} \equiv (2p)^{-1} H_{p - 1}^{(2)} \equiv \frac{1}{3} B_{p - 3} \pmod{p}$, and the universal lifting congruence $S(Jp + (2p - 2)/3) \equiv p S(J) \pmod{p^{5}}$ for all $J \ge 0$. We also record the elementary parity companion from OEIS A173774 that $b(n)$ is odd if and only if $n$ is a power of two. Every result of this paper is formally verified in Lean from the standard foundational axioms alone.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+
+\subsection{Background, Sun's prime-power conjecture, and OEIS A173774}
+
+For each nonnegative integer $N$, consider the cubic central-binomial sum
+
+\begin{equation}\label{eq:1}
+S(N) := \sum_{k=0}^{N} (21k + 8) \binom{2k}{k}^{3},
+\end{equation}
+
+and for each positive integer $n$, its arithmetic mean
+
+\begin{equation}\label{eq:2}
+a(n) := \frac{1}{n} S(n - 1) = \frac{1}{n} \sum_{k=0}^{n-1} (21k + 8) \binom{2k}{k}^{3}.
+\end{equation}
+
+Zhi-Wei Sun introduced the sequence $(a(n))_{n \ge 1}$ in February 2010 as entry A173774 of the On-Line Encyclopedia of Integer Sequences \cite{SunA173774} and in the compendium of congruence conjectures \cite[Conjecture~A2]{Sun2009} (published in updated form in \cite[Conjecture~21]{Sun2019}). The dual inverse-cubic factor $21r - 8$ governs the classical hypergeometric acceleration
+
+\begin{equation*}
+\sum_{r=1}^{\infty} \frac{21r - 8}{r^{3} \binom{2r}{r}^{3}} = \frac{\pi^{2}}{6} = \zeta(2)
+\end{equation*}
+
+established by the Wilf--Zeilberger (WZ) method \cite{WilfZeilberger1990} and recorded explicitly by Tewodros Amdeberhan and Doron Zeilberger \cite{AmdeberhanZeilberger1997} (and revisited in the $p$-adic setting by Khodabakhsh Hessami Pilehrood and Tatiana Hessami Pilehrood \cite{HessamiPilehrood2012} and in the WZ-seed setting for harmonic companion series by Kam Cheong Au \cite{Au2025}).
+
+In \cite[Conjecture~B1]{Sun2009} and \cite{SunA173774}, Zhi-Wei Sun observed that $a(n)$ is always an integer divisible by $4 \binom{2n}{n}$, and Kasper Andersen proved on February~11, 2010 (credited in \cite[Conjecture~B1]{Sun2009}, \cite{SunA173774}, and \cite[Lemma~4.1]{Sun2011}; the comment line in \cite{SunA173774} prints the year as 2011 by a typographical slip, whereas the problem announcement and Andersen's proof date from February 2010) that for every integer $n \ge 1$,
+
+\begin{equation}\label{eq:3}
+a(n) = 4 \binom{2n}{n} b(n), \qquad b(n) := \sum_{k=0}^{n-1} \binom{n - 1 + k}{k}^{2},
+\end{equation}
+
+where $(b(n))_{n \ge 1} = (1, 5, 46, 517, 6376, 82994, \ldots)$ coincides with the shifted sequence $\mathrm{A112029}(n - 1)$ recorded by N. J. A. Sloane \cite{SloaneA112029}. Andersen's divisibility and identification (3) are therefore classical background; we reprove (3) directly by an explicit WZ telescoping identity in Section 2 only so that the entire paper and its formalization remain self-contained.
+
+Alongside \eqref{eq:2} and (3), Zhi-Wei Sun formulated the deep prime-power supercongruence \cite[Conjecture~1.3, eq.~(1.18)]{Sun2011} (also stated in \cite[Conjecture~A2(i)]{Sun2009}, \cite{SunA173774}, and \cite[Conjecture~21(iii)]{Sun2019}): for every prime $p$ and every positive integer $a$ satisfying $p^{a} \equiv 1 \pmod{3}$,
+
+\begin{equation}\label{eq:4}
+\sum_{k=0}^{\lfloor 2 p^{a} / 3 \rfloor} (21k + 8) \binom{2k}{k}^{3} \equiv 8 p^{a} \pmod{p^{a + 5 + (-1)^{p}}}.
+\end{equation}
+
+Note that the condition $p^{a} \equiv 1 \pmod{3}$ partitions naturally into three distinct arithmetic regimes:
+\begin{enumerate}
+\item odd primes $p \equiv 1 \pmod{3}$ with arbitrary exponent $a \ge 1$, where the modulus in (4) is $p^{a + 4}$;
+\item odd primes $p \equiv 2 \pmod{3}$ with even exponent $a = 2b$ ($b \ge 1$), where $p^{2b} \equiv 1 \pmod{3}$ and the modulus in (4) is $p^{2b + 4}$ (note that $p = 3$ is excluded since $3^{a} \equiv 0 \pmod{3}$ for all $a \ge 1$);
+\item the even prime $p = 2$ with even exponent $a = 2b$ ($b \ge 1$), where $2^{2b} = 4^{b} \equiv 1 \pmod{3}$ and $(-1)^{2} = +1$ elevates the modulus in (4) by two extra powers of $2$, to $2^{2b + 6}$.
+
+\end{enumerate}
+Unlike full-interval supercongruences summed up to $p^{a} - 1$ (compare Matthijs J. Coster and Lucien Van Hamme \cite{CosterVanHamme1991} and Zhi-Wei Sun and Roberto Tauraso \cite{SunTauraso2010}), the truncation in (4) stops at two thirds of the prime power, $N = \lfloor 2 p^{a} / 3 \rfloor = 2(p^{a} - 1)/3$, and demands four extra powers of $p$ beyond $p^{a}$ for odd $p$ and six extra powers of $2$ beyond $2^{a}$ for $p = 2$. In particular, combining Andersen's formula (3) with $n = 2M + 1$ ($p^{a} = 3M + 1$) and the carry theorem of Ernst Eduard Kummer \cite{Kummer1852} shows that the central binomial prefactor $4(2M + 1)\binom{4M + 2}{2M + 1}$ already contributes $v_{p} = a$ when $p \equiv 1 \pmod{3}$, leaving a congruence for $b(2M + 1)$ modulo $p^{4}$, whereas when $p \equiv 2 \pmod{3}$ and $a = 2b$ the prefactor contributes only $v_{p} = b$ (for odd $p$) or $v_{2} = b + 3$ (for $p = 2$), forcing $b(2M + 1)$ itself to match an exact rational target to the growing precision $p^{b + 4}$ (for odd $p$) and $2^{b + 3}$ (for $p = 2$). For context, among the companion congruences recorded in \cite{SunA173774} and \cite{Sun2011}, Zhi-Wei Sun established the full-range congruence $a(p^{a}) \equiv 8 + 16 p^{3} B_{p - 3} \pmod{p^{4}}$ for primes $p > 3$ in \cite[Theorem~1.3]{Sun2011} and the half-interval Euler-number congruence modulo $p^{4}$ in \cite[Theorem~1.4]{Sun2015}, while Khodabakhsh Hessami Pilehrood and Tatiana Hessami Pilehrood confirmed the sibling congruence \cite[Conjecture~1.3, eq.~(1.19)]{Sun2011} in \cite[Theorem~5]{HessamiPilehrood2012}; by contrast, the two-thirds prime-power conjecture (4) remained open across all three regimes (including $a = 1$ for $p \equiv 1 \pmod{3}$ and all even $a = 2b$ for $p = 2$ and for odd $p \equiv 2 \pmod{3}$).
+
+The primary goal of this paper is to prove Sun's prime-power supercongruence (4) unconditionally in full generality, together with an exact two-term $2$-adic refinement modulo $2^{2b + 7}$ that establishes sharpness of $2^{a + 6}$ for every even $a \ge 2$, sharpness in both odd regimes, a one-parameter polynomial deformation of the Zeilberger series yielding two companion $(p - 1)/3$ supercongruences and a universal all-$J$ lifting congruence modulo $p^{5}$ for primes $p \equiv 1 \pmod{3}$, and (as a short elementary companion) the parity characterization of $b(n)$ stated in \cite{SunA173774}, which follows immediately from (3) and the classical theorems of Ernst Eduard Kummer \cite{Kummer1852} and Edouard Lucas \cite{Lucas1878}.
+
+\subsection{Statement of main results}
+
+Throughout the paper, for a prime $p$, an integer $e \ge 0$, and a rational number $x = u / v$ in lowest terms ($v \ge 1$, $\gcd(u, v) = 1$), we write $x \equiv 0 \pmod{p^{e}}$ (in the localization $\mathbb{Z}_{(p)}$) to mean $\gcd(p, v) = 1$ and $p^{e} \mid u$, and $x \equiv y \pmod{p^{e}}$ to mean $x - y \equiv 0 \pmod{p^{e}}$. For integers $r \ge 1$ and $n \ge 0$, we set $H_{n}^{(r)} := \sum_{k=1}^{n} k^{-r}$ and $H_{n} := H_{n}^{(1)}$ (with $H_{0}^{(r)} = 0$). We denote by $(B_{m})_{m \ge 0}$ the Bernoulli numbers determined by $t / (e^{t} - 1) = \sum_{m=0}^{\infty} B_{m} t^{m} / \mathrm{fac}(m)$, so $B_{0} = 1$, $B_{1} = -1/2$, $B_{2} = 1/6$, $B_{4} = -1/30$ (and $\mathrm{fac}(m) := \prod_{j=1}^{m} j$ denotes the factorial of $m$, with $\binom{x}{k} := \mathrm{fac}(k)^{-1} \prod_{j=0}^{k-1} (x - j)$ for $x \in \mathbb{Q}$ and $k \ge 0$).
+
+\begin{theorem}\label{thm:main}
+\emph{(Zhi-Wei Sun's prime-power supercongruence, $2$-adic next term, and sharpness).}
+\begin{enumerate}
+\item \emph{(Odd prime powers.)} For every odd prime $p$ and every integer $a \ge 1$ with $p^{a} \equiv 1 \pmod{3}$,
+
+\begin{equation}\label{eq:5}
+\sum_{k=0}^{\lfloor 2 p^{a} / 3 \rfloor} (21k + 8) \binom{2k}{k}^{3} \equiv 8 p^{a} \pmod{p^{a + 4}}.
+\end{equation}
+
+\item \emph{(Even prime powers, next term, and universal sharpness.)} For every integer $b \ge 1$,
+
+\begin{equation}\label{eq:6}
+\sum_{k=0}^{\lfloor 2 \cdot 2^{2b} / 3 \rfloor} (21k + 8) \binom{2k}{k}^{3} \equiv 8 \cdot 2^{2b} + 2^{2b + 6} \pmod{2^{2b + 7}}.
+\end{equation}
+
+In particular, for every integer $a \ge 1$ with $2^{a} \equiv 1 \pmod{3}$ (equivalently, $a = 2b$ even), $S(\lfloor 2 \cdot 2^{a} / 3 \rfloor) \equiv 8 \cdot 2^{a} \pmod{2^{a + 6}}$, while $2^{a + 7} \nmid (S(\lfloor 2 \cdot 2^{a} / 3 \rfloor) - 8 \cdot 2^{a})$ for every $a = 2b \ge 2$.
+\item \emph{(Unified prime-power form.)} For every prime $p$ and every integer $a \ge 1$ with $p^{a} \equiv 1 \pmod{3}$, congruence (4) holds unconditionally.
+\item \emph{(Sharpness in both odd regimes.)} The odd-prime exponent $a + 4$ in \eqref{eq:5} cannot be replaced by $a + 5$ in either residue class $p \equiv 1 \pmod{3}$ or $p \equiv 2 \pmod{3}$: at $(p, a) = (7, 1)$ one has $7^{5} \mid (S(4) - 56)$ and $7^{6} \nmid (S(4) - 56)$, and at $(p, a) = (5, 2)$ one has $5^{6} \mid (S(16) - 200)$ and $5^{7} \nmid (S(16) - 200)$.
+
+\end{enumerate}
+\end{theorem}
+The algebraic engine behind Theorem~\ref{thm:main} is an exact quadratic second-difference decomposition of $3 b(2M + 1)$ holding for every integer $M \ge 0$, whether or not $3M + 1$ is a prime power.
+
+\begin{theorem}\label{thm:andersen-sec-diff}
+\emph{(Andersen factorization, alternating reduction, and second-difference identity).}
+\begin{enumerate}
+\item \emph{(Andersen \cite{Sun2009,SunA173774,Sun2011}.)} For every integer $n \ge 1$, $S(n - 1) = 4n \binom{2n}{n} b(n)$, and hence $a(n) = 4 \binom{2n}{n} b(n)$ is a positive integer divisible by $4 \binom{2n}{n}$.
+\item \emph{(Alternating Chu--Vandermonde form.)} For every integer $N \ge 0$,
+
+\begin{equation}\label{eq:7}
+\sum_{k=0}^{N} (-1)^{k} \binom{2N + 1}{k} \binom{N + k}{k} = (-1)^{N} b(N + 1).
+\end{equation}
+
+\item \emph{(Exact second-difference identity.)} For every integer $M \ge 0$, setting $q := 3M + 1$, one has
+
+\begin{equation}\label{eq:8}
+\begin{aligned}
+3\, b(2M + 1) &= 4 \binom{5M + 1}{M} - \binom{8M + 1}{4M} + 4\bigl((-1)^{M} - 1\bigr) \binom{2M}{M} \\
+&\quad + \sum_{k=0}^{2M} \left(\binom{M - q}{k} - 2 \binom{M}{k} + \binom{M + q}{k}\right)^{2}.
+\end{aligned}
+\end{equation}
+
+\end{enumerate}
+\end{theorem}
+Our second main group of results connects $S(N)$ directly to the inverse-cubic Zeilberger series through an exact one-parameter polynomial identity and yields two $(p - 1)/3$ supercongruences, a universal full-block congruence, and an all-$J$ lifting theorem extending \eqref{eq:5} at $a = 1$.
+
+\begin{theorem}\label{thm:zeilberger}
+\emph{(Symmetric cubic reduction, polynomial deformation, and $(p - 1)/3$ Zeilberger congruence).}
+\begin{enumerate}
+\item For every integer $n \ge 1$,
+
+\begin{equation}\label{eq:9}
+S(n - 1) = 8 \sum_{s=0}^{n-1} (2n - 1 - 2s) \binom{2n - 1}{s}^{3}.
+\end{equation}
+
+\item For every integer $M \ge 0$ and every $x \in \mathbb{Q}$, the polynomial $F_{M}(x) := \sum_{s=0}^{2M} (x + M - 2s) \binom{x + M}{s}^{3}$ satisfies
+
+\begin{equation}\label{eq:10}
+(-1)^{M} F_{M}(x) = x - x^{3} \sum_{k=1}^{M} \frac{(21k - 8) - 6 x^{2} / k + x^{4} / k^{3}}{k^{3} \binom{2k}{k}^{3}} \prod_{j=1}^{k-1} \left(1 - \frac{x^{2}}{j^{2}}\right)^{3}.
+\end{equation}
+
+\item For every prime $p \equiv 1 \pmod{3}$,
+
+\begin{equation}\label{eq:11}
+\sum_{r=1}^{(p - 1)/3} \frac{21r - 8}{r^{3} \binom{2r}{r}^{3}} \equiv 0 \pmod{p^{2}}.
+\end{equation}
+
+\end{enumerate}
+\end{theorem}
+\begin{theorem}\label{thm:full-block-au}
+\emph{(Full-block supercongruence and $(p - 1)/3$ harmonic--Bernoulli supercongruence).}
+\begin{enumerate}
+\item For every prime $p \ge 5$ and every integer $n \ge 1$ (including $n$ divisible by $p$),
+
+\begin{equation}\label{eq:12}
+S(np - 1) - p\, S(n - 1) \equiv 3 n^{4} p^{3} H_{p - 1}^{(2)} \binom{2n}{n}^{3} \equiv 2 n^{4} p^{4} B_{p - 3} \binom{2n}{n}^{3} \pmod{p^{5}}.
+\end{equation}
+
+\item For every prime $p \equiv 1 \pmod{3}$,
+
+\begin{equation}\label{eq:13}
+\sum_{r=1}^{(p - 1)/3} \frac{(21r - 8)(H_{2r - 1} - H_{r - 1}) - 7/2}{r^{3} \binom{2r}{r}^{3}} \equiv \frac{H_{p - 1}^{(2)}}{2p} \equiv \frac{1}{3} B_{p - 3} \pmod{p}.
+\end{equation}
+
+\end{enumerate}
+\end{theorem}
+\begin{theorem}\label{thm:lifting}
+\emph{(Universal all-$J$ lifting supercongruence).} For every prime $p \equiv 1 \pmod{3}$ and every integer $J \ge 0$,
+
+\begin{equation}\label{eq:14}
+S\left(Jp + \frac{2p - 2}{3}\right) \equiv p\, S(J) \pmod{p^{5}}.
+\end{equation}
+
+\end{theorem}
+Note that setting $J = 0$ in \eqref{eq:14} recovers the $a = 1$ case $S((2p - 2)/3) \equiv 8p \pmod{p^{5}}$ of Theorem~\ref{thm:main}(1) since $S(0) = 8$, whereas for $J \ge 1$ congruence \eqref{eq:14} holds uniformly across every $p$-adic block without any $B_{p - 3}$ defect term because the full-block defect in \eqref{eq:12} (at $n = J + 1$) and the backward one-third tail controlled by \eqref{eq:11} and \eqref{eq:13} cancel identically modulo $p^{5}$.
+
+Finally, we record the elementary parity characterization of Andersen's quotient $b(n)$ stated in \cite{SunA173774}.
+
+\begin{proposition}\label{prop:parity}
+\emph{(Elementary parity companion for $b(n)$ \cite{SunA173774}).} For every integer $n \ge 1$, the integer $b(n) = a(n) / (4 \binom{2n}{n})$ is odd if and only if $n = 2^{r}$ for some integer $r \ge 0$.
+
+\end{proposition}
+\subsection{Overview of the proof architecture}
+
+The proof of Theorem~\ref{thm:main} splits the expression $3 S(2M) = 4(2M + 1)\binom{4M + 2}{2M + 1} \cdot 3 b(2M + 1)$ at $q = p^{a} = 3M + 1$ along the identity \eqref{eq:8} into two structurally complementary pieces:
+
+\begin{itemize}
+\item \textbf{The closed-form piece.} Multiplying the first line $C(M) := 4\binom{5M + 1}{M} - \binom{8M + 1}{4M} + 4((-1)^{M} - 1)\binom{2M}{M}$ of \eqref{eq:8} by the Andersen prefactor $4(2M + 1)\binom{4M + 2}{2M + 1}$ triggers an exact factorial cancellation (Lemma~\ref{lem:w-cancel}): the product equals $8 q W(M)$, where $W(M)$ is built exclusively from the five $q$-shifted binomial coefficients $\binom{q - 1}{M}$, $\binom{q + M}{M}$, $\binom{q + 2M}{2M}$, $\binom{2q + 2M}{2M}$, and $\frac{1}{2}\binom{2q}{q}$. Notice that $(-1)^{M} - 1 = 0$ whenever $p$ is odd (since $M = (q - 1)/3$ is even), whereas $(-1)^{M} - 1 = -2$ when $p = 2$ (since $M = (2^{2b} - 1)/3$ is odd). In Section 3, a degree-three Newton product expansion and prime-power harmonic relations prove $W(M) \equiv 3 \pmod{p^{4}}$ for every odd prime $p \ge 5$ (Proposition~\ref{prop:w-odd}), while a filtered product evaluation at multiples of $t = 2^{2b - 3}$ proves $W(M) \equiv 11 \equiv 3 + 8 \pmod{16}$ for $p = 2$ (Proposition~\ref{prop:w-two}). Crucially, the extra factor $p^{a}$ is already absorbed by $8q$, so the closed-form piece yields $24 q \pmod{p^{a + 4}}$ for all odd $p$ (in both residue classes modulo $3$ simultaneously) and $24 q + 64 q \pmod{2^{2b + 7}}$ for $p = 2$, the latter producing the exact nonvanishing next term $2^{2b + 6}$ in \eqref{eq:6} after inverting $3 \equiv 11 \pmod{16}$.
+\item \textbf{The quadratic second-difference piece.} By polynomial Chu--Vandermonde, each second difference $\Delta_{k} := \binom{M - q}{k} - 2\binom{M}{k} + \binom{M + q}{k}$ expands as $\sum_{r=2}^{k} \binom{M}{k - r} c_{r}$ where $c_{r} := \binom{q}{r} + \binom{-q}{r} \in \mathbb{Z}$ vanishes for $r = 1$ and begins at degree $q^{2}$ in $q$. Consequently $v_{p}(c_{r}) \ge \max(2, a - v_{p}(r) + 1)$ for odd $p$, while for $p = 2$ the cancellation of odd powers of $q$ together with the factor $2$ from pairing $+q$ and $-q$ provides two extra powers of $2$, giving $v_{2}(c_{r}) \ge 4$ for every $2 \le r \le 2M$ (Lemma~\ref{lem:cr-val}). When $p \equiv 1 \pmod{3}$, Kummer's theorem gives $p^{a} \mid \binom{4M + 2}{2M + 1}$ and the immediate pointwise bound $p^{4} \mid \Delta_{k}^{2}$ already yields $p^{a + 4} \mid \binom{4M + 2}{2M + 1} \sum_{k=0}^{2M} \Delta_{k}^{2}$. When $p \equiv 2 \pmod{3}$ and $a = 2b$ (both for odd $p$ and for $p = 2$), Kummer's theorem yields only $b$ alternating base-$p$ carries in $\binom{4M + 2}{2M + 1}$ (plus one boundary carry at $p = 2$, so $2^{b + 1} \mid \binom{4M + 2}{2M + 1}$ and $2^{b + 3} \mid 4\binom{4M + 2}{2M + 1}$). Expanding $\sum_{k=0}^{2M} \Delta_{k}^{2} = \sum_{r_{1}, r_{2} \ge 2} c_{r_{1}} c_{r_{2}} G(r_{1}, r_{2})$ with $G(r_{1}, r_{2}) := \sum_{k=0}^{2M} \binom{M}{k - r_{1}} \binom{M}{k - r_{2}}$, the deficit relative to $p^{b + 4}$ (and relative to $2^{b + 4}$ when $p = 2$, reaching $2^{2b + 7}$) arises exclusively from pairs $(r_{1}, r_{2})$ of large $p$-adic valuation. For such pairs we prove a strong-induction Vandermonde block lemma (Lemma~\ref{lem:block}) combining base-$p$ Lucas splitting with shifted central-binomial carries $\binom{2 M_{0}}{M_{0} + d}$ to extract the exact missing factor $p^{\ell + 1}$ on blocks of size $p^{2\ell + 1}$ (for odd $p \equiv 2 \pmod{3}$) and $2^{\ell}$ on blocks of size $2^{2\ell}$ (for $p = 2$), term by term for every pair $(r_{1}, r_{2})$.
+
+\end{itemize}
+In Section 5, a polynomial WZ certificate gives the symmetric cubic representation \eqref{eq:9}, and the compact WZ certificate $W(y, k) = (3y + 2)\binom{y}{k - 1}^{3}$ shows $F_{M}(j + X) \equiv (-1)^{M + j} X \pmod{X^{3}}$ at every integer $j \in [-M, M]$, which uniquely pins down the difference $(-1)^{K} F_{K}(x) - (-1)^{K - 1} F_{K - 1}(x)$ by degree comparison and proves \eqref{eq:10}; specializing \eqref{eq:10} to $M = (p - 1)/3$ and $x = p$ and feeding in Theorem~\ref{thm:main}(1) at $a = 1$ yields \eqref{eq:11}. In Section 6, self-contained prime harmonic and Faulhaber--Lagrange--Bernoulli congruences combine with a blockwise Jacobsthal expansion and the WZ certificate $K(j) = n^{2}(2n + j)\binom{n - 1 + j}{j - 1}^{2}$ to prove \eqref{eq:12}, and comparing \eqref{eq:12} against a backward expansion over $np - (p - 1)/3 \le k \le np - 1$ at $n = 1$ produces \eqref{eq:13}; substituting both \eqref{eq:11} and \eqref{eq:13} back into $n = J + 1$ yields the universal lifting \eqref{eq:14}. Section 7 proves Proposition~\ref{prop:parity} and presents numerical illustrations, and Section 8 documents the Lean formalization.
+
+\section{Andersen's factorization and the second-difference identity}
+
+We begin by proving all three parts of Theorem~\ref{thm:andersen-sec-diff} together with the closed-form factorial cancellation (Lemma~\ref{lem:w-cancel}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:andersen-sec-diff}(1)]
+For integers $n \ge 1$ and $k \ge 0$, set $T(n, k) := \binom{n - 1 + k}{k}^{2}$ and define the WZ certificate
+
+\begin{equation}\label{eq:15}
+R(n, k) := \begin{cases} 0 & \text{if } k = 0, \\ 4(3n + 2k) \binom{n - 1 + k}{k - 1}^{2} & \text{if } k \ge 1. \end{cases}
+\end{equation}
+
+We claim that for every $n \ge 1$ and every $k \ge 0$,
+
+\begin{equation}\label{eq:16}
+8(2n + 1)\, T(n + 1, k) - 4n\, T(n, k) = R(n, k + 1) - R(n, k).
+\end{equation}
+
+Put $c := \binom{n - 1 + k}{k}$. By binomial absorption, $n \binom{n + k}{k} = (n + k) c$ and $n \binom{n - 1 + k}{k - 1} = k c$ (the latter also holding at $k = 0$ since both sides vanish). Multiplying both sides of the claimed identity by $n^{2} > 0$ gives $4\bigl(2(2n + 1)(n + k)^{2} - n^{3}\bigr) c^{2}$ on the left and $4\bigl((3n + 2k + 2)(n + k)^{2} - (3n + 2k) k^{2}\bigr) c^{2}$ on the right, and both parenthesized cubic polynomials expand identically to $3 n^{3} + (8k + 2) n^{2} + (4 k^{2} + 4k) n + 2 k^{2}$.
+
+Summing this WZ identity over $0 \le k \le n$ telescopes the right-hand side to $R(n, n + 1) - R(n, 0) = 4(5n + 2) \binom{2n}{n}^{2}$. Since $\sum_{k=0}^{n} T(n + 1, k) = b(n + 1)$, $\sum_{k=0}^{n} T(n, k) = b(n) + \binom{2n - 1}{n}^{2}$, and $2 \binom{2n - 1}{n} = \binom{2n}{n}$ (so $4n \binom{2n - 1}{n}^{2} = n \binom{2n}{n}^{2}$), we obtain
+
+\begin{equation}\label{eq:17}
+8(2n + 1)\, b(n + 1) - 4n\, b(n) = \bigl(n + 4(5n + 2)\bigr) \binom{2n}{n}^{2} = (21n + 8) \binom{2n}{n}^{2}.
+\end{equation}
+
+Multiplying by $\binom{2n}{n}$ and inserting $2(2n + 1) \binom{2n}{n} = (n + 1) \binom{2n + 2}{n + 1}$ yields
+
+\begin{equation*}
+4(n + 1) \binom{2n + 2}{n + 1} b(n + 1) - 4n \binom{2n}{n} b(n) = (21n + 8) \binom{2n}{n}^{3} = S(n) - S(n - 1).
+\end{equation*}
+
+Since $S(0) = 8 = 4 \cdot 1 \cdot \binom{2}{1} b(1)$, induction on $n$ gives $S(n - 1) = 4n \binom{2n}{n} b(n)$ for all $n \ge 1$, and dividing by $n$ gives $a(n) = 4 \binom{2n}{n} b(n)$.
+\end{proof}
+
+We next collect two standard polynomial binomial identities over $\mathbb{Q}$.
+
+\begin{lemma}\label{lem:vandermonde}
+\emph{(Polynomial Chu--Vandermonde and upper negation).} For all $x, y \in \mathbb{Q}$ and $n \ge 0$,
+
+\begin{equation}\label{eq:18}
+\binom{x + y}{n} = \sum_{k=0}^{n} \binom{x}{k} \binom{y}{n - k}, \qquad \binom{-x}{n} = (-1)^{n} \binom{x + n - 1}{n}.
+\end{equation}
+
+\end{lemma}
+\begin{proof}
+For fixed $n \ge 0$ and arbitrary integers $a, b \ge 0$, comparing the coefficient of $T^{n}$ in $(1 + T)^{a + b} = (1 + T)^{a}(1 + T)^{b}$ yields $\binom{a + b}{n} = \sum_{k=0}^{n} \binom{a}{k}\binom{b}{n - k}$. For each fixed $b \in \mathbb{Z}_{\ge 0}$, both sides of \eqref{eq:18} are polynomials in $x \in \mathbb{Q}[x]$ agreeing at all $x = a \in \mathbb{Z}_{\ge 0}$, hence identical for all $x \in \mathbb{Q}$; then for each fixed $x \in \mathbb{Q}$, both sides are polynomials in $y \in \mathbb{Q}[y]$ agreeing at all $y = b \in \mathbb{Z}_{\ge 0}$, hence identical for all $y \in \mathbb{Q}$. The second relation in \eqref{eq:18} follows immediately by factoring $-1$ from each of the $n$ factors $(-x - j) = -(x + j)$ and reversing $0 \le j \le n - 1$.
+\end{proof}
+
+\begin{lemma}\label{lem:findiff}
+\emph{(Alternating finite differences).} For every integer $m \ge 0$ and $x \in \mathbb{Q}$,
+
+\begin{equation*}
+\sum_{k=0}^{m} (-1)^{k} \binom{m}{k} \binom{x + k}{m} = (-1)^{m}, \qquad \text{and} \qquad \sum_{k=0}^{m} (-1)^{k} \binom{m}{k} P(k) = 0
+\end{equation*}
+
+for every polynomial $P \in \mathbb{Q}[X]$ with $\deg P < m$. Moreover, for all integers $N, j \ge 0$ with $j \le N$,
+
+\begin{equation}\label{eq:19}
+\sum_{k=j}^{N} (-1)^{k} \binom{2N + 1}{k} \binom{k}{j} = (-1)^{N} \binom{2N + 1}{j} \binom{2N - j}{N - j}.
+\end{equation}
+
+\end{lemma}
+\begin{proof}
+For any integer $0 \le r \le m$, absorption $\binom{m}{k}\binom{k}{r} = \binom{m}{r}\binom{m - r}{k - r}$ rewrites the alternating sum $\sum_{k=0}^{m} (-1)^{k} \binom{m}{k} \binom{k}{r}$ as $\sum_{k=r}^{m} (-1)^{k} \binom{m}{r} \binom{m - r}{k - r} = (-1)^{r} \binom{m}{r} (1 - 1)^{m - r}$, which vanishes for $r < m$ and equals $(-1)^{m}$ for $r = m$. Since $\{\binom{X}{r} : 0 \le r \le m\}$ spans all polynomials of degree at most $m$ and $\binom{x + X}{m} - \binom{X}{m}$ has degree strictly less than $m$, both difference assertions follow. For \eqref{eq:19}, insert the absorption identity $\binom{2N + 1}{k}\binom{k}{j} = \binom{2N + 1}{j}\binom{2N + 1 - j}{k - j}$ and reindex $u = k - j$ ($0 \le u \le N - j$): setting $A := 2N + 1 - j \ge 1$ and $L := N - j$, Pascal's identity $\binom{A}{u} = \binom{A - 1}{u} + \binom{A - 1}{u - 1}$ telescopes $\sum_{u=0}^{L} (-1)^{u} \binom{A}{u} = (-1)^{L} \binom{A - 1}{L}$, so multiplying by $(-1)^{j} \binom{2N + 1}{j}$ yields \eqref{eq:19}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:andersen-sec-diff}(2)]
+Let $N \ge 0$. Applying Lemma~\ref{lem:vandermonde} and symmetry to write $\binom{N + k}{k} = \binom{N + k}{N} = \sum_{j=0}^{N} \binom{N}{N - j} \binom{k}{j} = \sum_{j=0}^{N} \binom{N}{j} \binom{k}{j}$ and interchanging summations via \eqref{eq:19} gives
+
+\begin{equation*}
+(-1)^{N} \sum_{k=0}^{N} (-1)^{k} \binom{2N + 1}{k} \binom{N + k}{k} = \sum_{j=0}^{N} \binom{2N + 1}{j} \binom{N}{j} \binom{2N - j}{N - j}.
+\end{equation*}
+
+On the other hand, expanding one factor $\binom{N + r}{N} = \sum_{j=0}^{N} \binom{N}{j} \binom{r}{j}$ in $b(N + 1) = \sum_{r=0}^{N} \binom{N + r}{r}^{2}$, applying $\binom{r}{j} \binom{N + r}{r} = \binom{N + j}{j} \binom{N + r}{r - j}$, and evaluating the inner sum by the hockey-stick identity $\sum_{r=j}^{N} \binom{N + r}{r - j} = \sum_{u=0}^{N - j} \binom{N + j + u}{u} = \binom{2N + 1}{N - j}$ gives
+
+\begin{equation}\label{eq:20}
+b(N + 1) = \sum_{j=0}^{N} \binom{N}{j} \binom{N + j}{j} \binom{2N + 1}{N - j} = \sum_{m=0}^{N} \binom{2N + 1}{m} \binom{N}{m} \binom{2N - m}{N - m},
+\end{equation}
+
+where the second step substitutes $m = N - j$ together with $\binom{N}{N - m} = \binom{N}{m}$. Comparing the two right-hand sides proves \eqref{eq:7}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:andersen-sec-diff}(3)]
+Fix $M \ge 0$ and put $N := 2M$, $q := 3M + 1$, and $f_{k}(r) := \binom{M + rq}{k}$ for $r \in \{-1, 0, 1\}$ and $0 \le k \le 2M$. Note that $M - q = -(2M + 1)$, $M + 0 \cdot q = M$, and $M + q = 4M + 1$, so by \eqref{eq:18},
+
+\begin{equation*}
+f_{k}(-1) = (-1)^{k} \binom{2M + k}{k}, \qquad f_{k}(0) = \binom{M}{k}, \qquad f_{k}(1) = \binom{4M + 1}{k}.
+\end{equation*}
+
+Expanding $\sum_{k=0}^{2M} (f_{k}(-1) - 2 f_{k}(0) + f_{k}(1))^{2}$ yields the six quadratic sums $S_{-1,-1} + 4 S_{0,0} + S_{1,1} - 4 S_{-1,0} + 2 S_{-1,1} - 4 S_{0,1}$, where $S_{r, s} := \sum_{k=0}^{2M} f_{k}(r) f_{k}(s)$. We evaluate all six in closed form:
+
+\begin{enumerate}
+\item $S_{-1,-1} = \sum_{k=0}^{2M} \binom{2M + k}{k}^{2} = b(2M + 1)$ by definition (3).
+\item $S_{0,0} = \sum_{k=0}^{2M} \binom{M}{k}^{2} = \sum_{k=0}^{M} \binom{M}{k}\binom{M}{M - k} = \binom{2M}{M}$ (since $\binom{M}{k} = 0$ for $k > M$).
+\item $S_{1,1} = \sum_{k=0}^{2M} \binom{4M + 1}{k}^{2}$: for $L := 4M + 1$, symmetry $\binom{L}{L - k} = \binom{L}{k}$ and Chu--Vandermonde give $2 \sum_{k=0}^{2M} \binom{L}{k}^{2} = \sum_{k=0}^{L} \binom{L}{k}^{2} = \binom{2L}{L} = \binom{8M + 2}{4M + 1} = 2 \binom{8M + 1}{4M}$, so $S_{1,1} = \binom{8M + 1}{4M}$.
+\item $S_{-1,0} = \sum_{k=0}^{M} \binom{M}{M - k} \binom{-2M - 1}{k} = \binom{-M - 1}{M} = (-1)^{M} \binom{2M}{M}$ by \eqref{eq:18}.
+\item $S_{-1,1} = \sum_{k=0}^{2M} (-1)^{k} \binom{4M + 1}{k} \binom{2M + k}{k} = (-1)^{2M} b(2M + 1) = b(2M + 1)$ by Theorem~\ref{thm:andersen-sec-diff}(2) at $N = 2M$.
+\item $S_{0,1} = \sum_{k=0}^{M} \binom{M}{M - k} \binom{4M + 1}{k} = \binom{5M + 1}{M}$ by Chu--Vandermonde.
+
+\end{enumerate}
+Assembling all six terms gives
+
+\begin{equation*}
+\sum_{k=0}^{2M} \bigl(f_{k}(-1) - 2 f_{k}(0) + f_{k}(1)\bigr)^{2} = 3\, b(2M + 1) + 4\bigl(1 - (-1)^{M}\bigr) \binom{2M}{M} + \binom{8M + 1}{4M} - 4 \binom{5M + 1}{M},
+\end{equation*}
+
+and rearranging proves \eqref{eq:8}.
+\end{proof}
+
+\begin{lemma}\label{lem:w-cancel}
+\emph{(Factorial cancellation of the closed-form contribution).} For every integer $M \ge 0$, write $q := 3M + 1$, $C(M) := 4\binom{5M + 1}{M} - \binom{8M + 1}{4M} + 4((-1)^{M} - 1)\binom{2M}{M}$, and
+
+\begin{equation}\label{eq:21}
+W(M) := \binom{q - 1}{M} \left(4 \binom{q + 2M}{2M} - \frac{\frac{1}{2}\binom{2q}{q} \binom{2q + 2M}{2M}}{\binom{q + M}{M}} + 4\bigl((-1)^{M} - 1\bigr) \binom{q + M}{M}\right) \in \mathbb{Q}.
+\end{equation}
+
+Then in $\mathbb{Q}$,
+
+\begin{equation}\label{eq:22}
+4(2M + 1) \binom{4M + 2}{2M + 1} C(M) = 8 q\, W(M).
+\end{equation}
+
+\end{lemma}
+\begin{proof}
+Using $(2M + 1)\binom{4M + 2}{2M + 1} = 2(4M + 1)\binom{4M}{2M}$, we have $4(2M + 1)\binom{4M + 2}{2M + 1} = 8 \frac{\mathrm{fac}(4M + 1)}{\mathrm{fac}(2M)^{2}}$, while $q - 1 = 3M$, $q + M = 4M + 1$, $q + 2M = 5M + 1$, $2q = 6M + 2$, and $2q + 2M = 8M + 2$. We check the three summands of \eqref{eq:22} directly by clearing factorials:
+\begin{itemize}
+\item First summand: $\frac{\mathrm{fac}(4M + 1)}{\mathrm{fac}(2M)^{2}} \cdot \frac{\mathrm{fac}(5M + 1)}{\mathrm{fac}(M)\,\mathrm{fac}(4M + 1)} = \frac{\mathrm{fac}(5M + 1)}{\mathrm{fac}(M)\,\mathrm{fac}(2M)^{2}}$, and $q \binom{3M}{M}\binom{5M + 1}{2M} = (3M + 1)\frac{\mathrm{fac}(3M)}{\mathrm{fac}(M)\,\mathrm{fac}(2M)} \cdot \frac{\mathrm{fac}(5M + 1)}{\mathrm{fac}(2M)\,\mathrm{fac}(3M + 1)} = \frac{\mathrm{fac}(5M + 1)}{\mathrm{fac}(M)\,\mathrm{fac}(2M)^{2}}$.
+\item Second summand: since $\binom{8M + 2}{2M} = \frac{8M + 2}{6M + 2}\binom{8M + 1}{2M} = \frac{4M + 1}{q}\binom{8M + 1}{2M}$ and $\frac{1}{2}\binom{2q}{q} = \binom{6M + 1}{3M}$, we have
+
+\begin{equation*}
+\begin{aligned}
+\frac{q \binom{3M}{M} \binom{6M + 1}{3M} \binom{8M + 2}{2M}}{\binom{4M + 1}{M}}
+&= q \cdot \frac{\mathrm{fac}(3M)}{\mathrm{fac}(M)\,\mathrm{fac}(2M)} \cdot \frac{\mathrm{fac}(6M + 1)}{\mathrm{fac}(3M)\,\mathrm{fac}(3M + 1)} \\
+&\qquad \times \frac{\mathrm{fac}(8M + 2)}{\mathrm{fac}(2M)\,\mathrm{fac}(6M + 2)} \cdot \frac{\mathrm{fac}(M)\,\mathrm{fac}(3M + 1)}{\mathrm{fac}(4M + 1)} \\
+&= \frac{q}{6M + 2} \cdot \frac{\mathrm{fac}(8M + 2)}{\mathrm{fac}(2M)^{2}\,\mathrm{fac}(4M + 1)}
+= \frac{8M + 2}{2} \cdot \frac{\mathrm{fac}(8M + 1)}{\mathrm{fac}(2M)^{2}\,\mathrm{fac}(4M + 1)} \\
+&= \frac{\mathrm{fac}(4M + 1)}{\mathrm{fac}(2M)^{2}} \cdot \frac{\mathrm{fac}(8M + 1)}{\mathrm{fac}(4M)\,\mathrm{fac}(4M + 1)}
+= \frac{\mathrm{fac}(4M + 1)}{\mathrm{fac}(2M)^{2}} \binom{8M + 1}{4M}.
+\end{aligned}
+\end{equation*}
+
+\item Third summand: $q \binom{3M}{M}\binom{4M + 1}{M} = \frac{\mathrm{fac}(3M + 1)}{\mathrm{fac}(M)\,\mathrm{fac}(2M)} \cdot \frac{\mathrm{fac}(4M + 1)}{\mathrm{fac}(M)\,\mathrm{fac}(3M + 1)} = \frac{\mathrm{fac}(4M + 1)}{\mathrm{fac}(2M)^{2}}\binom{2M}{M}$.
+
+\end{itemize}
+Multiplying the linear combination by $8$ gives \eqref{eq:22}.
+\end{proof}
+
+\section{Closed-form evaluation modulo $p^{4}$ and modulo $16$}
+
+Observe that $\mathbb{Z}_{(p)} = \{x \in \mathbb{Q} : x \equiv 0 \pmod{p^{0}}\}$ is a subring of $\mathbb{Q}$ in which the ideals $p^{e}\mathbb{Z}_{(p)} = \{x \in \mathbb{Q} : x \equiv 0 \pmod{p^{e}}\}$ satisfy $p^{e_{1}}\mathbb{Z}_{(p)} \cdot p^{e_{2}}\mathbb{Z}_{(p)} \subseteq p^{e_{1} + e_{2}}\mathbb{Z}_{(p)}$, every $u \in \mathbb{Q}$ with $u \equiv 0 \pmod{p}$ satisfies $(1 + u)^{-1} \in \mathbb{Z}_{(p)}$, every nonzero $m \in \mathbb{Z}$ with $\gcd(p, m) = 1$ satisfies $m^{-1} \in \mathbb{Z}_{(p)}$, and $p x \equiv 0 \pmod{p^{e + 1}}$ implies $x \equiv 0 \pmod{p^{e}}$. Moreover, for any integers $c \ge 1$ and $L \ge 0$,
+
+\begin{equation}\label{eq:23}
+\binom{cq + L}{L} = \prod_{j=1}^{L} \left(1 + \frac{cq}{j}\right), \qquad \binom{q - 1}{M} = (-1)^{M} \prod_{j=1}^{M} \left(1 - \frac{q}{j}\right), \qquad \frac{1}{2}\binom{2q}{q} = \prod_{j=1}^{q - 1} \left(1 + \frac{q}{j}\right).
+\end{equation}
+
+\begin{lemma}\label{lem:newton}
+\emph{(Degree-three Newton product expansion).} Let $p \ge 5$ be a prime, let $I$ be a finite set, and let $u_{i} \in \mathbb{Q}$ satisfy $u_{i} \equiv 0 \pmod{p}$ for every $i \in I$. Putting $\sigma_{r} := \sum_{i \in I} u_{i}^{r}$ for $r \in \{1, 2, 3\}$, one has
+
+\begin{equation}\label{eq:24}
+\prod_{i \in I} (1 + u_{i}) \equiv 1 + \sigma_{1} + \frac{\sigma_{1}^{2} - \sigma_{2}}{2} + \frac{\sigma_{1}^{3} - 3 \sigma_{1} \sigma_{2} + 2 \sigma_{3}}{6} \pmod{p^{4}}.
+\end{equation}
+
+\end{lemma}
+\begin{proof}
+Since $p \ge 5$, both $2^{-1}$ and $6^{-1}$ lie in $\mathbb{Z}_{(p)}$. Let $E(\sigma_{1}, \sigma_{2}, \sigma_{3})$ denote the right-hand side of \eqref{eq:24}; note that $\sigma_{r} \equiv 0 \pmod{p^{r}}$ for $r = 1, 2, 3$. We proceed by induction on $|I|$. For $I = \emptyset$, both sides equal $1$. For $I' = I \sqcup \{i_{0}\}$ with $w := u_{i_{0}} \equiv 0 \pmod{p}$, put $\sigma'_{r} := \sigma_{r} + w^{r}$. By induction, $\prod_{i \in I'} (1 + u_{i}) - E(\sigma_{1}, \sigma_{2}, \sigma_{3})(1 + w) \equiv 0 \pmod{p^{4}}$ because $1 + w \in \mathbb{Z}_{(p)}$. Furthermore, using $\frac{1}{2}((\sigma_{1} + w)^{2} - (\sigma_{2} + w^{2})) = \frac{1}{2}(\sigma_{1}^{2} - \sigma_{2}) + w \sigma_{1}$ and $\frac{1}{6}((\sigma_{1} + w)^{3} - 3(\sigma_{1} + w)(\sigma_{2} + w^{2}) + 2(\sigma_{3} + w^{3})) = \frac{1}{6}(\sigma_{1}^{3} - 3 \sigma_{1} \sigma_{2} + 2 \sigma_{3}) + \frac{w}{2}(\sigma_{1}^{2} - \sigma_{2})$, direct expansion yields the exact polynomial identity
+
+\begin{equation*}
+E(\sigma'_{1}, \sigma'_{2}, \sigma'_{3}) - E(\sigma_{1}, \sigma_{2}, \sigma_{3})(1 + w) = -\frac{w(\sigma_{1}^{3} - 3 \sigma_{1} \sigma_{2} + 2 \sigma_{3})}{6},
+\end{equation*}
+
+which vanishes modulo $p^{4}$ because $w \equiv 0 \pmod{p}$, each of $\sigma_{1}^{3}, \sigma_{1} \sigma_{2}, \sigma_{3}$ vanishes modulo $p^{3}$, and $6^{-1} \in \mathbb{Z}_{(p)}$. Adding the two congruences closes the induction.
+\end{proof}
+
+\begin{lemma}\label{lem:pp-harm}
+\emph{(Prime-power weighted harmonic congruences).} Let $p \ge 5$ be a prime, $a \ge 1$, and $q := p^{a}$. Define $h_{r} := \sum_{j=1}^{q - 1} (q / j)^{r}$ for $r \in \{1, 2, 3\}$. Then:
+\begin{enumerate}
+\item $q / j \equiv 0 \pmod{p}$ for every $1 \le j \le q - 1$;
+\item $h_{2} \equiv 0 \pmod{p^{3}}$, $h_{3} \equiv 0 \pmod{p^{4}}$, and $h_{1} \equiv -\frac{1}{2} h_{2} \pmod{p^{4}}$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Any $1 \le j \le p^{a} - 1$ writes as $j = p^{v} u$ with $0 \le v \le a - 1$ and $\gcd(p, u) = 1$, so $q / j = p^{a - v} / u \equiv 0 \pmod{p^{a - v}}$ with $a - v \ge 1$.
+
+(2) Partition $\{1, \ldots, q - 1\} = \bigsqcup_{v=0}^{a - 1} p^{v} U_{a - v}$, where $U_{m} := \{1 \le u \le p^{m} - 1 : \gcd(p, u) = 1\}$. Fix $1 \le m \le a$ and consider $\sum_{u \in U_{m}} (p^{m} / u)^{r} = p^{mr} \sum_{u \in U_{m}} u^{-r}$. Since $(\mathbb{Z}/p^{m}\mathbb{Z})^{\times}$ is a group under multiplication and $p \ge 5$, there exists $g \in \mathbb{Z}$ (for instance $g = 2$) with $\gcd(p, g) = 1$ and $g^{2} \not\equiv 1 \pmod{p}$ (since $2^{2} - 1 = 3$ is coprime to $p$). Permuting $u \mapsto g u \bmod p^{m}$ shows $(1 - g^{-2}) \sum_{u \in U_{m}} u^{-2} \equiv 0 \pmod{p^{m}}$, and inverting $1 - g^{-2} \in \mathbb{Z}_{(p)}^{\times}$ gives $\sum_{u \in U_{m}} u^{-2} \equiv 0 \pmod{p^{m}}$, hence $\sum_{u \in U_{m}} (p^{m} / u)^{2} \equiv 0 \pmod{p^{3m}}$; since $3m \ge 3$ for all $m \ge 1$, summing over $v = a - m$ yields $h_{2} \equiv 0 \pmod{p^{3}}$. For $r = 3$, pairing $u \in U_{m}$ with $p^{m} - u \in U_{m}$ gives $2 \sum_{u \in U_{m}} u^{-3} = \sum_{u \in U_{m}} (u^{-3} + (p^{m} - u)^{-3}) = p^{m} \sum_{u \in U_{m}} \frac{p^{2m} - 3 p^{m} u + 3 u^{2}}{u^{3}(p^{m} - u)^{3}} \equiv 0 \pmod{p^{m}}$, so $p^{3m} \sum_{u \in U_{m}} u^{-3} \equiv 0 \pmod{p^{4m}}$; since $4m \ge 4$, summing gives $h_{3} \equiv 0 \pmod{p^{4}}$. Finally, pairing $j$ with $q - j$ across $1 \le j \le q - 1$ gives
+
+\begin{equation*}
+2 h_{1} = \sum_{j=1}^{q - 1} \left(\frac{q}{j} + \frac{q}{q - j}\right) = \sum_{j=1}^{q - 1} \frac{q^{2}}{j(q - j)}.
+\end{equation*}
+
+For each $1 \le j \le q - 1$, $w_{j} := q / j \equiv 0 \pmod{p}$ and
+
+\begin{equation*}
+\frac{q^{2}}{j(q - j)} + w_{j}^{2} + w_{j}^{3} = \frac{w_{j}^{4}}{1 - w_{j}} \equiv 0 \pmod{p^{4}},
+\end{equation*}
+
+since $w_{j}^{4} \equiv 0 \pmod{p^{4}}$ and $(1 - w_{j})^{-1} \in \mathbb{Z}_{(p)}$. Summing over $1 \le j \le q - 1$ gives $2 h_{1} + h_{2} + h_{3} \equiv 0 \pmod{p^{4}}$; since $h_{3} \equiv 0 \pmod{p^{4}}$ and $2^{-1} \in \mathbb{Z}_{(p)}$, we conclude $h_{1} \equiv -\frac{1}{2} h_{2} \pmod{p^{4}}$.
+\end{proof}
+
+\begin{proposition}\label{prop:w-odd}
+\emph{(Odd prime-power closed-form congruence).} For every prime $p \ge 5$ and every integer $a \ge 1$ with $q := p^{a} = 3M + 1$, one has $W(M) \equiv 3 \pmod{p^{4}}$.
+
+\end{proposition}
+\begin{proof}
+Since $q = p^{a}$ is odd, $M = (q - 1)/3$ is even and $M \ge 1$, so $(-1)^{M} = 1$ and the third term inside \eqref{eq:21} vanishes. Define $s_{r} := \sum_{j=1}^{M} (q / j)^{r}$ and $t_{r} := \sum_{j=1}^{2M} (q / j)^{r}$ for $r \in \{1, 2, 3\}$. By Lemma~\ref{lem:pp-harm}(1), $s_{r} \equiv 0 \pmod{p^{r}}$ and $t_{r} \equiv 0 \pmod{p^{r}}$. Moreover, $\{1, \ldots, q - 1\} = \{1, \ldots, 2M\} \sqcup \{q - i : 1 \le i \le M\}$ since $q - M = 2M + 1$. For each $1 \le i \le M$, setting $u := q / i \equiv 0 \pmod{p}$, the geometric identities
+
+\begin{equation*}
+\frac{q}{q - i} = \frac{-u}{1 - u} \equiv -u - u^{2} - u^{3}, \qquad \left(\frac{q}{q - i}\right)^{2} \equiv u^{2} + 2 u^{3}, \qquad \left(\frac{q}{q - i}\right)^{3} \equiv -u^{3} \pmod{p^{4}}
+\end{equation*}
+
+sum over $1 \le i \le M$, combined with Lemma~\ref{lem:pp-harm}(2), to give
+
+\begin{equation}\label{eq:25}
+t_{1} \equiv s_{1} + s_{2} + s_{3} - \frac{h_{2}}{2}, \qquad t_{2} \equiv h_{2} - s_{2} - 2 s_{3}, \qquad t_{3} \equiv s_{3} \pmod{p^{4}}.
+\end{equation}
+
+Write $s_{1} = p a_{1}$, $s_{2} = p^{2} a_{2}$, $s_{3} = p^{3} a_{3}$, and $h_{2} = p^{3} b_{3}$ with $a_{1}, a_{2}, a_{3}, b_{3} \in \mathbb{Z}_{(p)}$, and define $u_{2} := \frac{1}{2}(a_{1}^{2} - a_{2})$ and $u_{3} := \frac{1}{6}(a_{1}^{3} - 3 a_{1} a_{2} + 2 a_{3})$. Applying \eqref{eq:23}, Lemma~\ref{lem:newton}, Lemma~\ref{lem:pp-harm}(2), and \eqref{eq:25} to the five binomial factors of $W(M)$ yields, modulo $p^{4}$:
+
+\begin{equation}\label{eq:26}
+\begin{aligned}
+A_{1} := \binom{q - 1}{M} &\equiv 1 - p a_{1} + p^{2} u_{2} - p^{3} u_{3}, \\
+A_{2} := \binom{q + M}{M} &\equiv 1 + p a_{1} + p^{2} u_{2} + p^{3} u_{3}, \\
+A_{3} := \binom{q + 2M}{2M} &\equiv 1 + p a_{1} + p^{2} v_{2} + p^{3} v_{3}, \\
+A_{4} := \binom{2q + 2M}{2M} &\equiv 1 + 2 p a_{1} + p^{2} w_{2} + p^{3} w_{3}, \\
+A_{5} := \frac{1}{2}\binom{2q}{q} &\equiv 1 - p^{3} b_{3},
+\end{aligned}
+\end{equation}
+
+where
+
+\begin{equation*}
+v_{2} := \frac{a_{1}^{2} + 3 a_{2}}{2}, \qquad v_{3} := \frac{a_{1}^{3} + 9 a_{1} a_{2} + 14 a_{3} - 6 b_{3}}{6},
+\end{equation*}
+
+\begin{equation*}
+w_{2} := 2 a_{1}^{2} + 4 a_{2}, \qquad w_{3} := \frac{8 a_{1}^{3} + 48 a_{1} a_{2} + 52 a_{3} - 18 b_{3}}{6}
+\end{equation*}
+
+all belong to $\mathbb{Z}_{(p)}$ (for instance, in $A_{4}$ the coefficient of $p^{2}$ is $2 a_{2} + \frac{1}{2}(4 a_{1}^{2} - 4(-a_{2})) = 2 a_{1}^{2} + 4 a_{2}$, and the coefficient of $p^{3}$ is $2(a_{3} - \frac{1}{2} b_{3}) + 4 a_{1} a_{2} - 2(b_{3} - 2 a_{3}) + \frac{1}{6}(8 a_{1}^{3} + 24 a_{1} a_{2} + 16 a_{3}) = w_{3}$). Note that $A_{2} \equiv 1 \pmod{p}$, so $A_{2}^{-1} \in \mathbb{Z}_{(p)}$, and $W(M) - 3 = A_{2}^{-1}(A_{1}(4 A_{3} A_{2} - A_{5} A_{4}) - 3 A_{2})$. Computing $4 A_{3} A_{2} - A_{5} A_{4} \equiv d_{0} + p d_{1} + p^{2} d_{2} + p^{3} d_{3} \pmod{p^{4}}$ from \eqref{eq:26}, we find
+
+\begin{equation*}
+d_{0} = 4 - 1 = 3, \qquad d_{1} = 4(2 a_{1}) - 2 a_{1} = 6 a_{1},
+\end{equation*}
+
+\begin{equation*}
+d_{2} = 4(u_{2} + a_{1}^{2} + v_{2}) - w_{2} = 4(2 a_{1}^{2} + a_{2}) - (2 a_{1}^{2} + 4 a_{2}) = 6 a_{1}^{2},
+\end{equation*}
+
+\begin{equation*}
+\begin{aligned}
+d_{3} &= 4(u_{3} + a_{1} u_{2} + a_{1} v_{2} + v_{3}) - w_{3} + b_{3} \\
+&= \frac{4(8 a_{1}^{3} + 12 a_{1} a_{2} + 16 a_{3} - 6 b_{3}) - (8 a_{1}^{3} + 48 a_{1} a_{2} + 52 a_{3} - 18 b_{3}) + 6 b_{3}}{6} = 4 a_{1}^{3} + 2 a_{3};
+\end{aligned}
+\end{equation*}
+
+notice that the harmonic quantity $b_{3}$ cancels completely ($-24 + 18 + 6 = 0$), as does $a_{1} a_{2}$ ($48 - 48 = 0$). Multiplying by $A_{1} \equiv 1 - p a_{1} + p^{2} u_{2} - p^{3} u_{3}$ modulo $p^{4}$ now checks all four degrees:
+\begin{itemize}
+\item $[p^{0}]$: $d_{0} = 3$;
+\item $[p^{1}]$: $d_{1} - a_{1} d_{0} = 6 a_{1} - 3 a_{1} = 3 a_{1}$;
+\item $[p^{2}]$: $d_{2} - a_{1} d_{1} + u_{2} d_{0} = 6 a_{1}^{2} - 6 a_{1}^{2} + 3 u_{2} = 3 u_{2}$;
+\item $[p^{3}]$: $d_{3} - a_{1} d_{2} + u_{2} d_{1} - u_{3} d_{0} = (4 a_{1}^{3} + 2 a_{3}) - 6 a_{1}^{3} + 3 a_{1}(a_{1}^{2} - a_{2}) - 3 u_{3} = (a_{1}^{3} - 3 a_{1} a_{2} + 2 a_{3}) - 3 u_{3} = 6 u_{3} - 3 u_{3} = 3 u_{3}$.
+
+\end{itemize}
+Thus $A_{1}(4 A_{3} A_{2} - A_{5} A_{4}) \equiv 3(1 + p a_{1} + p^{2} u_{2} + p^{3} u_{3}) \equiv 3 A_{2} \pmod{p^{4}}$, and multiplying by $A_{2}^{-1} \in \mathbb{Z}_{(p)}$ gives $W(M) \equiv 3 \pmod{p^{4}}$.
+\end{proof}
+
+\begin{proposition}\label{prop:w-two}
+\emph{(Even prime-power closed-form congruence).} For every integer $b \ge 1$, putting $q := 2^{2b} = 3M + 1$, one has $W(M) \equiv 11 \pmod{16}$.
+
+\end{proposition}
+\begin{proof}
+Here $M = (2^{2b} - 1)/3$ is odd, so $(-1)^{M} - 1 = -2$ and the third term inside \eqref{eq:21} is $-8 \binom{q + M}{M}$. For $b = 1$, we have $q = 4$, $M = 1$, and $W(1) = \binom{3}{1}\bigl(4\binom{6}{2} - \frac{1}{2}\binom{8}{4}\binom{10}{2}/\binom{5}{1} - 8\binom{5}{1}\bigr) = 3(60 - 35 \cdot 9 - 40) = -885$, so $W(1) - 11 = -896 = 16 \cdot (-56) \equiv 0 \pmod{16}$.
+
+Assume now $b \ge 2$, so $q = 2^{2b} \ge 16$, and put $t := 2^{2b - 3} \ge 2$, so $q = 8t$. Since $3M = 8t - 1$, we have $2t < M < 3t$ and $5t \le 2M < 6t$ (with equality $2M = 5t$ at $b = 2$, $t = 2$, $M = 5$). For any finite product $\prod_{j=1}^{L} (1 + c q / j)$ with $c \in \{1, 2\}$ (or with $-q / j$) and any subset $S \subseteq \{1, \ldots, L\}$ containing all indices $j$ with $v_{2}(cq / j) \le 3$, every $j \in S$ has $cq / j \in \mathbb{Z}_{(2)}$ (provided $v_{2}(j) \le v_{2}(cq)$) and every $j \notin S$ has $1 + cq / j \equiv 1 \pmod{16}$, so $\prod_{j=1}^{L} (1 + cq / j) \equiv \prod_{j \in S} (1 + cq / j) \pmod{16}$. Specifically, for $cq = 2^{2b + d}$ ($d \in \{0, 1\}$), an index $1 \le j \le L$ has $v_{2}(cq / j) \le 3$ only if $v_{2}(j) \ge 2b + d - 3$, i.e., $2^{d} t \mid j$, in which case writing $j = m \cdot 2^{d} t$ gives $cq / j = 8 / m$. Evaluating all five factors of \eqref{eq:21} via \eqref{eq:23}:
+\begin{enumerate}
+\item $\binom{q - 1}{M}$: $M$ is odd and the multiples of $t$ in $[1, M]$ are $\{t, 2t\}$ ($m = 1, 2$), giving $\binom{q - 1}{M} \equiv -(1 - 8)(1 - 4) = -21 \equiv 11 \pmod{16}$.
+\item $\binom{q + M}{M}$: the same set $\{t, 2t\}$ gives $\binom{q + M}{M} \equiv (1 + 8)(1 + 4) = 45 \equiv 13 \pmod{16}$ (in particular $\binom{q + M}{M}$ is a $2$-adic unit), and hence $-8 \binom{q + M}{M} \equiv -8 \cdot 1 \equiv 8 \pmod{16}$.
+\item $4 \binom{q + 2M}{2M}$: we need $\binom{q + 2M}{2M} \pmod{4}$, keeping only indices with $4t \mid j$ in $[1, 2M]$; since $2M < 6t$, the unique such index is $j = 4t$ ($q / (4t) = 2$), giving $\binom{q + 2M}{2M} \equiv 1 + 2 = 3 \pmod{4}$ and $4 \binom{q + 2M}{2M} \equiv 12 \pmod{16}$.
+\item $\binom{2q + 2M}{2M}$: with $d = 1$ ($2t \mid j$ in $[1, 2M]$), since $4t < 5t \le 2M < 6t$, the surviving indices are $\{2t, 4t\}$ ($m = 1, 2$), giving $\binom{2q + 2M}{2M} \equiv (1 + 8)(1 + 4) = 45 \equiv 13 \pmod{16}$. Since $\binom{q + M}{M} \equiv 13 \pmod{16}$ as well, the quotient $\binom{2q + 2M}{2M} / \binom{q + M}{M} \equiv 1 \pmod{16}$.
+\item $\frac{1}{2}\binom{2q}{q} = \prod_{j=1}^{8t - 1} (1 + q / j)$: the multiples of $t$ in $[1, 8t - 1]$ are $\{m t : 1 \le m \le 7\}$, giving $\frac{1}{2}\binom{2q}{q} \equiv \prod_{m=1}^{7} (1 + 8 / m) = \binom{15}{7} = 6435 \equiv 3 \pmod{16}$ (as $6435 - 3 = 6432 = 16 \cdot 402$).
+
+\end{enumerate}
+Combining steps 1--5 in \eqref{eq:21} yields
+
+\begin{equation*}
+W(M) \equiv 11 \cdot (12 - 3 \cdot 1 + 8) = 11 \cdot 17 = 187 = 16 \cdot 11 + 11 \equiv 11 \pmod{16}. \qedhere
+\end{equation*}
+\end{proof}
+
+\section{Kummer valuations, the Vandermonde block lemma, and proof of Theorem~\ref{thm:main}}
+
+We now analyze the quadratic second-difference sum $\Sigma(M) := \sum_{k=0}^{2M} \Delta_{k}^{2}$ in \eqref{eq:8}, where $\Delta_{k} := \binom{M - q}{k} - 2\binom{M}{k} + \binom{M + q}{k} \in \mathbb{Z}$ for $q = 3M + 1$. For integers $q \ge 1$ and $r \ge 0$, define the even binomial difference
+
+\begin{equation}\label{eq:27}
+c_{r}(q) := \binom{q}{r} + \binom{-q}{r} \in \mathbb{Z}.
+\end{equation}
+
+Clearly $c_{0}(q) = 2$ and $c_{1}(q) = q + (-q) = 0$. Applying Lemma~\ref{lem:vandermonde} to $\binom{M + q}{k}$ and $\binom{M - q}{k}$ gives, for every $k \ge 0$,
+
+\begin{equation}\label{eq:28}
+\Delta_{k} = \sum_{r=2}^{k} \binom{M}{k - r} c_{r}(q).
+\end{equation}
+
+\begin{lemma}\label{lem:cr-val}
+\emph{($p$-adic valuations of $c_{r}(q)$).} Let $p$ be a prime, $a \ge 1$, and $q := p^{a}$.
+\begin{enumerate}
+\item If $p$ is odd, then for every $2 \le r < q$,
+
+\begin{equation}\label{eq:29}
+v_{p}\bigl(c_{r}(q)\bigr) \ge a - v_{p}(r) + 1 \ge 2.
+\end{equation}
+
+\item If $p = 2$, $a = 2b$ ($b \ge 1$), and $q = 2^{2b} = 3M + 1$, then for every $2 \le r \le 2M$:
+\par\smallskip\noindent if $r \le q / 2$, then $v_{2}(r) \le 2b - 1$; when $v_{2}(r) = 2b - 1$ (so $r = q / 2$) one has $v_{2}(c_{r}(q)) \ge 4$; when $v_{2}(r) = 2b - 2$ (so $r = q / 4$, $b \ge 2$) one has $v_{2}(c_{r}(q)) \ge 5$; and when $v_{2}(r) \le 2b - 3$ one has $v_{2}(c_{r}(q)) \ge 2b - v_{2}(r) + 3 \ge 6$;
+\par\smallskip\noindent if $q / 2 < r \le 2M$, then $v_{2}(r) \le 2b - 3$ and $v_{2}(c_{r}(q)) \ge 2b - v_{2}(r) + 2 \ge 5$.
+\par\smallskip\noindent In particular, $2^{4} \mid c_{r}(q)$ for every $2 \le r \le 2M$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For every $r \ge 2$, pairing $+q$ and $-q$ via \eqref{eq:18} yields the rational product identity
+
+\begin{equation}\label{eq:30}
+c_{r}(q) = \frac{q}{r} \left(\prod_{j=1}^{r - 1} \left(\frac{q}{j} - 1\right) - \prod_{j=1}^{r - 1} \left(-\frac{q}{j} - 1\right)\right) = (-1)^{r - 1} \frac{q}{r} \left(\prod_{j=1}^{r - 1} \left(1 - \frac{q}{j}\right) - \prod_{j=1}^{r - 1} \left(1 + \frac{q}{j}\right)\right).
+\end{equation}
+
+(1) Suppose $p$ is odd and $2 \le r < q$. Write $r = p^{v} u$ with $\gcd(p, u) = 1$; since $r < p^{a}$, we have $0 \le v \le a - 1$, so $q / r = p^{a - v} / u \equiv 0 \pmod{p^{a - v}}$ with $a - v \ge 1$. Moreover, every $1 \le j \le r - 1 < q$ satisfies $q / j \equiv 0 \pmod{p}$ by Lemma~\ref{lem:pp-harm}(1), whence $1 - q / j \equiv 1 + q / j \equiv 1 \pmod{p}$ and $\prod_{j=1}^{r - 1} (1 - q / j) - \prod_{j=1}^{r - 1} (1 + q / j) \equiv 0 \pmod{p}$. Multiplying by $(-1)^{r - 1} q / r$ in \eqref{eq:30} gives $c_{r}(q) \equiv 0 \pmod{p^{a - v + 1}}$; since $c_{r}(q) \in \mathbb{Z}$ and $a - v + 1 \ge 2$, this proves \eqref{eq:29}.
+
+(2) Suppose $p = 2$, $q = 2^{2b} = 3M + 1$, and $2 \le r \le 2M < \frac{2}{3} q < q$. Write $v := v_{2}(r) \le 2b - 1$, and set
+
+\begin{equation}\label{eq:31}
+D_{r} := \prod_{j=1}^{r - 1} \left(1 + \frac{q}{j}\right) - \prod_{j=1}^{r - 1} \left(1 - \frac{q}{j}\right) = 2 \sum_{\substack{S \subseteq \{1, \ldots, r - 1\} \\ |S| \text{ odd}}} \prod_{j \in S} \frac{q}{j}.
+\end{equation}
+
+By \eqref{eq:30}, $v_{2}(c_{r}(q)) = 2b - v + v_{2}(D_{r})$. Every $1 \le j \le r - 1$ has $v_{2}(q / j) = 2b - v_{2}(j) \ge 1$.
+\begin{itemize}
+\item If $r \le q / 2 = 2^{2b - 1}$, then every $1 \le j \le r - 1 < 2^{2b - 1}$ satisfies $v_{2}(j) \le 2b - 2$, so $v_{2}(q / j) \ge 2$, and therefore every odd-sized product in \eqref{eq:31} has $v_{2} \ge 2$; with the outer factor $2$ in \eqref{eq:31}, $v_{2}(D_{r}) \ge 3$, giving $v_{2}(c_{r}(q)) \ge 2b - v + 3$. When $v \le 2b - 3$, this is at least $6$. When $v = 2b - 2$ (possible only for $b \ge 2$ and $r = q / 4 = 2^{2b - 2}$), $2b - v + 3 = 5$ (and indeed $v_{2}(j) \le 2b - 3$ gives $v_{2}(c_{q/4}(q)) \ge 6 \ge 5$). When $v = 2b - 1$ (so $r = q / 2 = 2^{2b - 1}$), $2b - v + 3 = 4$.
+\item If $q / 2 < r \le 2M$, since $2M < \frac{2}{3} q = \frac{2}{3} \cdot 2^{2b}$, we cannot have $2^{2b - 1} \mid r$ (as $2^{2b - 1} < r < 2^{2b}$) nor $2^{2b - 2} \mid r$ (as the only multiple of $q / 4$ in $(q / 2, q)$ is $3q / 4 > 2q / 3 > 2M$), so $v \le 2b - 3$ (forcing $b \ge 2$). In \eqref{eq:31}, every $1 \le j \le r - 1 < q$ satisfies $v_{2}(q / j) \ge 1$, giving $v_{2}(D_{r}) \ge 1 + 1 = 2$ and hence $v_{2}(c_{r}(q)) \ge 2b - v + 2 \ge 5$.
+\end{itemize}
+\end{proof}
+
+We next apply Ernst Eduard Kummer's carry theorem \cite{Kummer1852}: for any prime $p$ and integers $0 \le k \le n$, $v_{p}(\binom{n}{k})$ equals the number of integers $i \ge 1$ such that $(k \bmod p^{i}) + ((n - k) \bmod p^{i}) \ge p^{i}$.
+
+\begin{lemma}\label{lem:kummer}
+\emph{(Central and shifted-central Kummer valuations).} Let $p$ be a prime, $a \ge 1$, and $q := p^{a} = 3M + 1$.
+\begin{enumerate}
+\item If $p \equiv 1 \pmod{3}$, then $p^{a} \mid \binom{4M + 2}{2M + 1}$.
+\item If $p$ is odd, $p \equiv 2 \pmod{3}$, and $a = 2b$, then $p^{b} \mid \binom{4M + 2}{2M + 1}$.
+\item If $p = 2$ and $a = 2b$, then $2^{b + 1} \mid \binom{4M + 2}{2M + 1}$, and hence $2^{b + 3} \mid 4(2M + 1)\binom{4M + 2}{2M + 1}$.
+\item \emph{(Odd-scale central binomial carry for $p \equiv 2 \pmod{3}$.)} For any prime $p \equiv 2 \pmod{3}$ (including $p = 2$), any integer $t \ge 1$, and any integer $M_{0} \ge 0$ satisfying $3 M_{0} + 1 \equiv 0 \pmod{p^{2t - 1}}$, one has $p^{t} \mid \binom{2 M_{0}}{M_{0}}$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Set $n := 2M + 1$, so $3n = 2 p^{a} + 1$ and $\binom{4M + 2}{2M + 1} = \binom{2n}{n}$; at each scale $1 \le i \le a$, a carry occurs in $\binom{2n}{n}$ whenever $2(n \bmod p^{i}) \ge p^{i}$.
+\begin{enumerate}
+\item If $p \equiv 1 \pmod{3}$, then $p^{i} \equiv 1 \pmod{3}$ for every $1 \le i \le a$, so $r_{i} := (2 p^{i} + 1)/3$ is an integer satisfying $\frac{2}{3} p^{i} < r_{i} < p^{i}$ and $3(n - r_{i}) = 2(p^{a} - p^{i}) \equiv 0 \pmod{p^{i}}$; since $p \neq 3$, $n \bmod p^{i} = r_{i} > p^{i} / 2$ for every $1 \le i \le a$, giving at least $a$ carries.
+\item If $p$ is odd, $p \equiv 2 \pmod{3}$, and $a = 2b$, then for each $1 \le j \le b$ the even exponent $i = 2j$ satisfies $p^{2j} \equiv 1 \pmod{3}$, and the same calculation gives $n \bmod p^{2j} = (2 p^{2j} + 1)/3 > p^{2j} / 2$, giving at least $b$ carries.
+\item If $p = 2$ and $a = 2b$, the $b$ even exponents $i = 2, 4, \ldots, 2b$ each satisfy $n \bmod 2^{2j} = (2 \cdot 2^{2j} + 1)/3 > 2^{2j - 1}$ (as $4 \cdot 2^{2j} + 2 > 3 \cdot 2^{2j}$), and in addition $i = 1$ gives $n \bmod 2 = 1 \ge 2^{0}$ because $n = 2M + 1$ is odd. Since $1 < 2 < 4 < \ldots < 2b$ are $b + 1$ distinct scales, Kummer's theorem gives $2^{b + 1} \mid \binom{2n}{n}$.
+\item Let $p \equiv 2 \pmod{3}$ (either $p = 2$ or odd $p \equiv 2 \pmod{3}$), $t \ge 1$, and $3 M_{0} + 1 \equiv 0 \pmod{p^{2t - 1}}$. For each $s \in \{0, 1, \ldots, t - 1\}$, the odd exponent $i := 2s + 1 \le 2t - 1$ satisfies $p^{i} \equiv 2 \pmod{3}$, so $r_{i} := (2 p^{i} - 1)/3$ is an integer in $[0, p^{i} - 1]$ with $3(M_{0} - r_{i}) = (3 M_{0} + 1) - 2 p^{i} \equiv 0 \pmod{p^{i}}$. Since $p \neq 3$, we have $M_{0} \bmod p^{i} = r_{i}$, whose double satisfies $2 r_{i} = (4 p^{i} - 2)/3 \ge p^{i}$ (as $p^{i} \ge 2$). Kummer's theorem thus produces a carry at each of the $t$ distinct odd scales $i = 1, 3, \ldots, 2t - 1$, yielding $p^{t} \mid \binom{2 M_{0}}{M_{0}}$.
+\end{enumerate}
+\end{proof}
+
+Lemma~\ref{lem:kummer}(4) feeds into a strong-induction Vandermonde block lemma that supplies the full missing factor $p^{b}$ (for odd $p \equiv 2 \pmod{3}$) and $2^{b}$ (for $p = 2$) on truncated sums $\sum_{k=0}^{2M} \binom{M}{k - r_{1}} \binom{M}{k - r_{2}}$ with $r_{1}$ and $r_{2}$ not necessarily equal. We adopt the standard convention $\binom{M}{z} = 0$ for integers $z < 0$ or $z > M$.
+
+\begin{lemma}\label{lem:block}
+\emph{(Zero-cancellation Vandermonde block lemma for $p \equiv 2 \pmod{3}$).}
+\begin{enumerate}
+\item \emph{(Odd $p \equiv 2 \pmod{3}$.)} Let $p \ge 5$ be a prime with $p \equiv 2 \pmod{3}$. For every integer $\ell \ge 0$, setting $Q := p^{2\ell + 1}$, and for every integer $M \ge 0$ with $3(M \bmod Q) + 1 = 2Q$ and all $A, B \in \mathbb{Z}$, both the full block and the top-truncated block are divisible by $p^{\ell + 1}$:
+
+\begin{equation}\label{eq:32}
+p^{\ell + 1} \;\big|\; \sum_{u=0}^{Q - 1} \binom{M}{QA + u} \binom{M}{QB + u} \qquad \text{and} \qquad p^{\ell + 1} \;\big|\; \sum_{u=0}^{(Q - 2)/3} \binom{M}{QA + u} \binom{M}{QB + u}.
+\end{equation}
+
+\item \emph{(Even prime $p = 2$.)} For every integer $\ell \ge 1$, setting $Q := 2^{2\ell}$, and for every integer $M \ge 0$ with $3(M \bmod Q) + 1 = Q$ and all $A, B \in \mathbb{Z}$, both the full block and the top-truncated block are divisible by $2^{\ell}$:
+
+\begin{equation}\label{eq:33}
+2^{\ell} \;\big|\; \sum_{u=0}^{Q - 1} \binom{M}{QA + u} \binom{M}{QB + u} \qquad \text{and} \qquad 2^{\ell} \;\big|\; \sum_{u=0}^{2(M \bmod Q)} \binom{M}{QA + u} \binom{M}{QB + u}.
+\end{equation}
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For any prime $p$, scale $Q = p^{m}$, decomposition $M = Q M_{1} + M_{0}$ with $0 \le M_{0} < Q$, upper limit $0 \le U < Q$, and $A, B \in \mathbb{Z}$, expanding both factors via Chu--Vandermonde $\binom{Q M_{1} + M_{0}}{z} = \sum_{r=0}^{Q M_{1}} \binom{Q M_{1}}{r} \binom{M_{0}}{z - r}$ yields
+
+\begin{equation}\label{eq:34}
+\sum_{u=0}^{U} \binom{M}{QA + u} \binom{M}{QB + u} = \sum_{r_{1}=0}^{Q M_{1}} \sum_{r_{2}=0}^{Q M_{1}} \binom{Q M_{1}}{r_{1}} \binom{Q M_{1}}{r_{2}} \sum_{u=0}^{U} \binom{M_{0}}{QA - r_{1} + u} \binom{M_{0}}{QB - r_{2} + u}.
+\end{equation}
+
+For each $r \ge 0$, put $v(r) := m - \min(m, v_{p}(r))$ (with $v(0) := 0$). Then $p^{m - v(r)} \mid r$, while $p^{v(r)} \mid \binom{p^{m} M_{1}}{r}$ (immediate if $v(r) = 0$; for $v(r) \ge 1$, $r \ge 1$ has $v_{p}(r) = m - v(r) < m$ and $r \binom{p^{m} M_{1}}{r} = p^{m} M_{1} \binom{p^{m} M_{1} - 1}{r - 1}$). Fix $(r_{1}, r_{2})$ and set $v_{1} := v(r_{1})$, $v_{2} := v(r_{2})$, $g_{1} := QA - r_{1}$, and $g_{2} := QB - r_{2}$, so $p^{v_{1} + v_{2}} \mid \binom{Q M_{1}}{r_{1}} \binom{Q M_{1}}{r_{2}}$ and $p^{m - v_{i}} \mid g_{i}$ for $i \in \{1, 2\}$.
+
+\textbf{(1)} We induct strongly on $\ell \ge 0$, with $m = 2\ell + 1$, $Q = p^{m}$, $M_{0} = (2Q - 1)/3$, and $U \in \{Q - 1, (Q - 2)/3\}$.
+\begin{itemize}
+\item If $v_{1} = v_{2} = 0$, then $Q \mid g_{1}$ and $Q \mid g_{2}$. Since $0 \le u \le U < Q$ and $0 \le M_{0} < Q$, a nonzero inner sum forces $g_{1} = g_{2} = 0$. When $g_{1} = g_{2} = 0$ and $U = Q - 1 \ge M_{0}$, the inner sum equals $\sum_{u=0}^{M_{0}} \binom{M_{0}}{u}^{2} = \binom{2 M_{0}}{M_{0}}$, which is divisible by $p^{\ell + 1}$ by Lemma~\ref{lem:kummer}(4) (with $t = \ell + 1$, as $3 M_{0} + 1 = 2Q \equiv 0 \pmod{p^{2\ell + 1}}$). When $g_{1} = g_{2} = 0$ and $U = (Q - 2)/3$, we have $M_{0} = 2U + 1$, so reversing $u \mapsto M_{0} - u$ gives $2 \sum_{u=0}^{U} \binom{M_{0}}{u}^{2} = \binom{2 M_{0}}{M_{0}}$; because $p$ is odd, $p^{\ell + 1}$ divides the inner sum as well.
+\item If $v_{1} + v_{2} \ge \ell + 1$, the binomial prefactor alone supplies $p^{\ell + 1}$.
+\item If $1 \le v_{1} + v_{2} \le \ell$ (so $\ell \ge 1$), put $\ell' := \ell - (v_{1} + v_{2}) \in [0, \ell - 1]$, $m' := 2\ell' + 1$, and $Q' := p^{m'}$. For each $i \in \{1, 2\}$, $m - v_{i} \ge m - 2(v_{1} + v_{2}) = m'$, so $g_{i} = Q' A'_{i}$ with $A'_{i} \in \mathbb{Z}$; moreover $3 M_{0} + 1 = 2Q \equiv 0 \pmod{Q'}$ gives $3(M_{0} \bmod Q') + 1 = 2 Q'$. When $U = Q - 1$, $Q' \mid Q$ partitions $\{0, \ldots, Q - 1\}$ into $Q / Q'$ full blocks $\{Q' s + w : 0 \le w \le Q' - 1\}$; when $U = (Q - 2)/3$, the identity $3(U - (Q' - 2)/3) = Q - Q' \equiv 0 \pmod{Q'}$ and $\gcd(p, 3) = 1$ give $U = Q' s_{0} + (Q' - 2)/3$, partitioning $\{0, \ldots, U\}$ into $s_{0}$ full blocks of length $Q'$ plus one top block of length $(Q' - 2)/3 + 1$. By the strong induction hypothesis at $\ell'$, every sub-block (with offsets $A'_{1} + s, A'_{2} + s$) is divisible by $p^{\ell' + 1}$, yielding total divisibility by $p^{v_{1} + v_{2} + \ell' + 1} = p^{\ell + 1}$.
+
+\end{itemize}
+\textbf{(2)} We induct strongly on $\ell \ge 1$ for $p = 2$, with $m = 2\ell$, $Q = 2^{m}$, $M_{0} = (Q - 1)/3$, and $U \in \{Q - 1, 2 M_{0}\}$.
+\begin{itemize}
+\item If $v_{1} = v_{2} = 0$, then $Q \mid g_{1}$ and $Q \mid g_{2}$, so a nonzero inner sum requires $g_{1} = g_{2} = 0$. Because both $U = Q - 1$ and $U = 2 M_{0}$ satisfy $U \ge M_{0}$, the inner sum equals $\sum_{u=0}^{M_{0}} \binom{M_{0}}{u}^{2} = \binom{2 M_{0}}{M_{0}}$, which is divisible by $2^{\ell}$ by Lemma~\ref{lem:kummer}(4) (with $p = 2$ and $t = \ell$, as $3 M_{0} + 1 = 2^{2\ell} \equiv 0 \pmod{2^{2\ell - 1}}$).
+\item If $v_{1} + v_{2} \ge \ell$, the binomial prefactor alone supplies $2^{\ell}$.
+\item If $1 \le v_{1} + v_{2} \le \ell - 1$ (so $\ell \ge 2$), put $\ell' := \ell - (v_{1} + v_{2}) \in [1, \ell - 1]$, $m' := 2\ell'$, and $Q' := 2^{m'}$. Again $m - v_{i} \ge m'$ gives $Q' \mid g_{1}$ and $Q' \mid g_{2}$, and $3 M_{0} + 1 = Q \equiv 0 \pmod{Q'}$ gives $M'_{0} := M_{0} \bmod Q' = (Q' - 1)/3$. For $U = Q - 1$, $\{0, \ldots, Q - 1\}$ splits into $Q / Q'$ full blocks of length $Q'$; for $U = 2 M_{0}$, $3(2 M_{0} - 2 M'_{0}) = 2(Q - Q') \equiv 0 \pmod{Q'}$ and $\gcd(2, 3) = 1$ give $2 M_{0} = Q' s_{0} + 2 M'_{0}$ (with $2 M'_{0} < Q'$), splitting $\{0, \ldots, 2 M_{0}\}$ into $s_{0}$ full blocks plus one top block of length $2 M'_{0} + 1$. By the strong induction hypothesis at $\ell'$, every sub-block is divisible by $2^{\ell'}$, giving total divisibility by $2^{v_{1} + v_{2} + \ell'} = 2^{\ell}$.
+\end{itemize}
+\end{proof}
+
+\begin{remark}\label{rem:block-apply}
+When applying Lemma~\ref{lem:block} to $G(r_{1}, r_{2}) = \sum_{k=0}^{2M} \binom{M}{k - r_{1}}\binom{M}{k - r_{2}}$ with $Q \mid r_{1}$ and $Q \mid r_{2}$, write $r_{i} = Q R_{i}$ and partition $0 \le k \le 2M$ into blocks of length $Q$:
+\begin{itemize}
+\item For odd $p \equiv 2 \pmod{3}$, $q = p^{2b} = 3M + 1$, and $Q = p^{2\ell + 1}$ with $0 \le \ell \le b - 1$: $3M + 1 = p^{2b} \equiv 0 \pmod{Q}$ and $3(2M - (Q - 2)/3) = 2 p^{2b} - Q \equiv 0 \pmod{Q}$, so $2M = Q s_{0} + (Q - 2)/3$, partitioning $\{0, \ldots, 2M\}$ into $s_{0}$ full blocks and one top block of length $(Q - 2)/3 + 1$, and Lemma~\ref{lem:block}(1) with $A = s - R_{1}, B = s - R_{2}$ yields $p^{\ell + 1} \mid G(r_{1}, r_{2})$.
+\item For $p = 2$, $q = 2^{2b} = 3M + 1$, and $Q = 2^{2\ell}$ with $1 \le \ell \le b$: $3M + 1 = 2^{2b} \equiv 0 \pmod{Q}$ and $2M \equiv 2(M \bmod Q) \pmod{Q}$, so Lemma~\ref{lem:block}(2) yields $2^{\ell} \mid G(r_{1}, r_{2})$.
+
+\end{itemize}
+\end{remark}
+We are now ready to prove Theorem~\ref{thm:main} in full.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $p$ be a prime and $a \ge 1$ satisfy $q := p^{a} \equiv 1 \pmod{3}$ (so $p \neq 3$). Write $q = 3M + 1$ with $M \ge 1$, so $\lfloor 2 p^{a} / 3 \rfloor = \lfloor (6M + 2)/3 \rfloor = 2M$. By Theorem~\ref{thm:andersen-sec-diff}(1), Theorem~\ref{thm:andersen-sec-diff}(3), and Lemma~\ref{lem:w-cancel},
+
+\begin{equation}\label{eq:35}
+3\, S(2M) = 4(2M + 1) \binom{4M + 2}{2M + 1} \cdot 3\, b(2M + 1) = 8 q\, W(M) + 4(2M + 1) \binom{4M + 2}{2M + 1} \Sigma(M),
+\end{equation}
+
+where \eqref{eq:28} expands $\Sigma(M) = \sum_{k=0}^{2M} \Delta_{k}^{2}$ as $\sum_{r_{1}=2}^{2M} \sum_{r_{2}=2}^{2M} c_{r_{1}}(q) c_{r_{2}}(q) G(r_{1}, r_{2})$, with the inner sum $G(r_{1}, r_{2}) := \sum_{k=0}^{2M} \binom{M}{k - r_{1}}\binom{M}{k - r_{2}} \in \mathbb{Z}$.
+
+\textbf{(1) Odd prime powers ($p \ge 5$).} By Proposition~\ref{prop:w-odd}, $W(M) \equiv 3 \pmod{p^{4}}$; since $8q\, W(M) - 24 q = 3 S(2M) - 24 q - 4(2M + 1)\binom{4M + 2}{2M + 1}\Sigma(M)$ is an integer, $p^{a + 4} \mid (8q\, W(M) - 24 q)$. We distinguish the two residue classes of $p$ modulo $3$:
+\begin{itemize}
+\item \emph{Subcase 1a: $p \equiv 1 \pmod{3}$.} By Lemma~\ref{lem:cr-val}(1), $p^{2} \mid c_{r}(q)$ for all $2 \le r \le 2M$, so $p^{2} \mid \Delta_{k}$ and $p^{4} \mid \Delta_{k}^{2}$ for all $0 \le k \le 2M$, giving $p^{4} \mid \Sigma(M)$. By Lemma~\ref{lem:kummer}(1), $p^{a} \mid \binom{4M + 2}{2M + 1}$. Hence $p^{a + 4} \mid 4(2M + 1)\binom{4M + 2}{2M + 1}\Sigma(M)$.
+\item \emph{Subcase 1b: $p \equiv 2 \pmod{3}$.} Since $p^{a} \equiv (-1)^{a} \equiv 1 \pmod{3}$, $a = 2b$ is even with $b \ge 1$. By Lemma~\ref{lem:kummer}(2), $p^{b} \mid \binom{4M + 2}{2M + 1}$, so it suffices to prove $p^{b + 4} \mid \Sigma(M)$; we prove $p^{b + 4} \mid c_{r_{1}}(q) c_{r_{2}}(q) G(r_{1}, r_{2})$ for every pair $2 \le r_{1}, r_{2} \le 2M$. Set $w_{i} := v_{p}(r_{i}) \in [0, 2b - 1]$ and $w := \min(w_{1}, w_{2})$. By Lemma~\ref{lem:cr-val}(1), $v_{p}(c_{r_{i}}(q)) \ge 2b - w_{i} + 1 \ge 2$.
+\par\smallskip\noindent If $w = 0$: suppose $w_{1} = 0$; then $v_{p}(c_{r_{1}}(q)) \ge 2b + 1$ and $v_{p}(c_{r_{2}}(q)) \ge 2$, giving $v_{p}(c_{r_{1}} c_{r_{2}}) \ge 2b + 3 \ge b + 4$ (as $b \ge 1$).
+\par\smallskip\noindent If $w \ge 1$: put $\ell := \lfloor (w - 1)/2 \rfloor \in [0, b - 1]$, so $2\ell + 1 \le w$ (and $w \le 2\ell + 2$). Then $p^{2\ell + 1}$ divides both $r_{1}$ and $r_{2}$, so Lemma~\ref{lem:block}(1) (via the preceding remark) gives $v_{p}(G(r_{1}, r_{2})) \ge \ell + 1$. Combining with Lemma~\ref{lem:cr-val}(1),
+\par\smallskip\noindent\quad if $w_{1}, w_{2} \le 2b - 2$, then $v_{p}(c_{r_{1}} c_{r_{2}} G(r_{1}, r_{2})) \ge (2b - w_{1} + 1) + (2b - w_{2} + 1) + (\ell + 1)$. Without loss of generality $w = w_{1} \le w_{2} \le 2b - 2$: then $(2b - w_{1} + 1) + (\ell + 1) \ge 2b - (2\ell + 2) + 1 + \ell + 1 = 2b - \ell \ge b + 1$ (since $\ell \le \lfloor (2b - 3)/2 \rfloor = b - 2$, in fact $2b - \ell \ge b + 2$), and $2b - w_{2} + 1 \ge 3$, giving total valuation at least $(b + 2) + 3 = b + 5 > b + 4$;
+\par\smallskip\noindent\quad if $\max(w_{1}, w_{2}) = 2b - 1$ (say $w_{2} = 2b - 1$), then $v_{p}(c_{r_{2}}(q)) \ge 2$ and $w = w_{1} \le 2b - 1$, so $\ell \le b - 1$ and $(2b - w_{1} + 1) + 2 + (\ell + 1) \ge 2b - (2\ell + 2) + \ell + 4 = 2b - \ell + 2 \ge b + 3$; the sole borderline case for equality $b + 3$ is $\ell = b - 1$ AND $w_{1} = 2\ell + 2 = 2b$, which is impossible since $w_{1} \le 2b - 1$. Thus $w_{1} = 2\ell + 1$ whenever $\ell = b - 1$, yielding $(2b - (2b - 1) + 1) + 2 + b = b + 4$.
+
+\end{itemize}
+In both subcases, \eqref{eq:35} gives $3 S(2M) \equiv 24 q = 3(8q) \pmod{p^{a + 4}}$, and since $\gcd(3, p) = 1$, cancelling $3$ proves \eqref{eq:5}.
+
+\textbf{(2) Even prime powers ($p = 2$, $a = 2b$, $b \ge 1$).} Here $q = 2^{2b} = 3M + 1$. By Proposition~\ref{prop:w-two}, $W(M) \equiv 11 \pmod{16}$, so $8q\, W(M) \equiv 88 q = 3(8q + 64 q) - 128 q \equiv 3(8 \cdot 2^{2b} + 2^{2b + 6}) \pmod{2^{2b + 7}}$. By Lemma~\ref{lem:kummer}(3), $2^{b + 3} \mid 4(2M + 1)\binom{4M + 2}{2M + 1}$, so to establish $2^{2b + 7} \mid 4(2M + 1)\binom{4M + 2}{2M + 1}\Sigma(M)$ it suffices to prove $2^{b + 4} \mid \Sigma(M)$. We verify $2^{b + 4} \mid c_{r_{1}}(q) c_{r_{2}}(q) G(r_{1}, r_{2})$ for every pair $2 \le r_{1}, r_{2} \le 2M$. By symmetry assume $w_{1} := v_{2}(r_{1}) \le w_{2} := v_{2}(r_{2}) \le 2b - 1$. By Lemma~\ref{lem:cr-val}(2), every $2 \le r \le 2M$ satisfies $v_{2}(c_{r}(q)) \ge 4$, and satisfies $v_{2}(c_{r}(q)) \ge 2b - v_{2}(r) + 2$ in all cases (indeed $2b - (2b - 1) + 3 = 4 \ge 3$, $2b - (2b - 2) + 3 = 5 \ge 4$, $2b - v + 3 > 2b - v + 2$, and $2b - v + 2$ for $r > q/2$).
+\begin{itemize}
+\item If $w_{1} \le 1$: then $2b - w_{1} \ge 2b - 1$. For $b = 1$ ($q = 4, M = 1, 2M = 2$), the only index is $r_{1} = r_{2} = 2 = q/2$, where $c_{2}(4) = \binom{4}{2} + \binom{-4}{2} = 6 + 10 = 16$, so $v_{2}(c_{2}(4)^{2}) = 8 \ge 1 + 4 = 5$. For $b \ge 2$, $w_{1} \le 1 \le 2b - 3$ gives $v_{2}(c_{r_{1}}(q)) \ge 2b - 1 + 2 = 2b + 1$ and $v_{2}(c_{r_{2}}(q)) \ge 4$, totaling $2b + 5 \ge b + 7 > b + 4$.
+\item If $w_{1} \ge 2$ (forcing $b \ge 2$): set $\ell := \lfloor w_{1} / 2 \rfloor \in [1, b - 1]$, so $2\ell \le w_{1} \le 2\ell + 1$ and $2^{2\ell}$ divides both $r_{1}$ and $r_{2}$. By Lemma~\ref{lem:block}(2) (and the remark), $v_{2}(G(r_{1}, r_{2})) \ge \ell$. Together with $v_{2}(c_{r_{1}}(q)) \ge 2b - w_{1} + 2$ and $v_{2}(c_{r_{2}}(q)) \ge 4$, we obtain
+
+\begin{equation*}
+v_{2}\bigl(c_{r_{1}}(q) c_{r_{2}}(q) G(r_{1}, r_{2})\bigr) \ge (2b - (2\ell + 1) + 2) + 4 + \ell = 2b - \ell + 5 \ge b + 6 > b + 4.
+\end{equation*}
+
+(Notice the two-power cushion $b + 6 > b + 4$ across every pair with $w_{1} \ge 2$.) Thus $2^{b + 4} \mid \Sigma(M)$, so \eqref{eq:35} gives $3 S(2M) \equiv 3(8 \cdot 2^{2b} + 2^{2b + 6}) \pmod{2^{2b + 7}}$. Since $\gcd(3, 2) = 1$, cancelling $3$ proves \eqref{eq:6}. Because $0 < 2^{2b + 6} < 2^{2b + 7}$, \eqref{eq:6} immediately implies $2^{2b + 6} \mid (S(2M) - 8 \cdot 2^{2b})$ and $2^{2b + 7} \nmid (S(2M) - 8 \cdot 2^{2b})$. Finally, if $a \ge 1$ and $2^{a} \equiv 1 \pmod{3}$, then $(-1)^{a} \equiv 1 \pmod{3}$ forces $a = 2b$ with $b \ge 1$.
+
+\end{itemize}
+\textbf{(3) Unified form.} Combining (1) (where $(-1)^{p} = -1$ and $a + 5 - 1 = a + 4$) and (2) (where $(-1)^{2} = 1$ and $a + 5 + 1 = a + 6$) proves (4) for all primes $p$ and $a \ge 1$ with $p^{a} \equiv 1 \pmod{3}$.
+
+\textbf{(4) Odd-prime sharpness.}
+\begin{itemize}
+\item For $(p, a) = (7, 1)$ ($7 \equiv 1 \pmod{3}$, $a + 4 = 5$, $\lfloor 14 / 3 \rfloor = 4$): from $b(5) = 1^{2} + 5^{2} + 15^{2} + 35^{2} + 70^{2} = 6376$ and Theorem~\ref{thm:andersen-sec-diff}(1), $S(4) = 20 \cdot \binom{10}{5} \cdot 6376 = 20 \cdot 252 \cdot 6376 = 32135040$, so $S(4) - 56 = 32134984 = 1912 \cdot 7^{5}$ with $1912 = 7 \cdot 273 + 1 \not\equiv 0 \pmod{7}$. Hence $v_{7}(S(4) - 56) = 5$.
+\item For $(p, a) = (5, 2)$ ($5 \equiv 2 \pmod{3}$, $5^{2} = 25 \equiv 1 \pmod{3}$, $a + 4 = 6$, $\lfloor 50 / 3 \rfloor = 16$): Theorem~\ref{thm:andersen-sec-diff}(1) gives $S(16) = 68 \cdot \binom{34}{17} \cdot b(17)$ with $\binom{34}{17} = 2333606220$ and $b(17) = 478503774600509620$ (also recoverable iteratively via \eqref{eq:17} from $b(1) = 1$), so $S(16) - 200 \equiv 2 \cdot 5^{6} \pmod{5^{7}}$ and $v_{5}(S(16) - 200) = 6$.
+\end{itemize}
+\end{proof}
+
+\section{Symmetric cubic reduction, polynomial deformation, and the Zeilberger supercongruence}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zeilberger}(1)]
+For each integer $n \ge 1$, put $V(n) := \sum_{s=0}^{n - 1} (2n - 1 - 2s) \binom{2n - 1}{s}^{3}$. Since $S(0) = 8 = 8 V(1)$ and $\binom{2n}{n}^{3} = 8 \binom{2n - 1}{n - 1}^{3}$ for $n \ge 1$, proving $S(n - 1) = 8 V(n)$ reduces by induction to verifying the step relation
+
+\begin{equation}\label{eq:36}
+V(n + 1) - V(n) = (21n + 8) \binom{2n - 1}{n - 1}^{3} \qquad (n \ge 1).
+\end{equation}
+
+Define the degree-four polynomial $P_{\mathrm{c}}(n, k) \in \mathbb{Z}[n, k]$ and the rational WZ certificate $C_{\mathrm{c}}(n, k)$ by
+
+\begin{equation*}
+\begin{aligned}
+P_{\mathrm{c}}(n, k) &:= (48 k - 32) n^{3} - (36 k^{2} - 60 k + 24) n^{2} \\
+&\quad + (10 k^{3} - 24 k^{2} + 18 k - 4) n - (k^{4} - 3 k^{3} + 3 k^{2} - k),
+\end{aligned}
+\end{equation*}
+
+\begin{equation}\label{eq:37}
+C_{\mathrm{c}}(n, k) := \begin{cases} 0 & \text{if } k = 0, \\ \dfrac{P_{\mathrm{c}}(n, k)}{(2n + 1 - k)^{3}} \binom{2n - 1}{k - 1}^{3} & \text{if } k \ge 1. \end{cases}
+\end{equation}
+
+For every $n \ge 1$ and $0 \le s \le n - 1$, substituting $\binom{2n + 1}{s} = \frac{2n(2n + 1)}{(2n + 1 - s)(2n - s)} \binom{2n - 1}{s}$ and (for $s \ge 1$) $\binom{2n - 1}{s - 1} = \frac{s}{2n - s} \binom{2n - 1}{s}$, clearing the positive denominator $(2n + 1 - s)^{3} (2n - s)^{3}$, and expanding in $\mathbb{Q}[n, s]$ establishes the exact WZ identity
+
+\begin{equation*}
+(2n + 1 - 2s) \binom{2n + 1}{s}^{3} - (2n - 1 - 2s) \binom{2n - 1}{s}^{3} = C_{\mathrm{c}}(n, s + 1) - C_{\mathrm{c}}(n, s)
+\end{equation*}
+
+(including at $s = 0$, where $P_{\mathrm{c}}(n, 1) = 16 n^{3}$ yields $C_{\mathrm{c}}(n, 1) = 16 n^{3} / (2n)^{3} = 2 = (2n + 1) - (2n - 1)$). Summing over $0 \le s \le n - 1$ and adding the $s = n$ summand $\binom{2n + 1}{n}^{3}$ of $V(n + 1)$ gives
+
+\begin{equation*}
+V(n + 1) - V(n) = C_{\mathrm{c}}(n, n) + \binom{2n + 1}{n}^{3} = \frac{P_{\mathrm{c}}(n, n) + 8(2n + 1)^{3}}{(n + 1)^{3}} \binom{2n - 1}{n - 1}^{3},
+\end{equation*}
+
+using $\binom{2n + 1}{n} = \frac{2(2n + 1)}{n + 1} \binom{2n - 1}{n - 1}$. Since $P_{\mathrm{c}}(n, n) = 21 n^{4} + 7 n^{3} - 9 n^{2} - 3n$ and $(21 n^{4} + 7 n^{3} - 9 n^{2} - 3n) + 8(2n + 1)^{3} = 21 n^{4} + 71 n^{3} + 87 n^{2} + 45 n + 8 = (21n + 8)(n + 1)^{3}$ identically, cancelling $(n + 1)^{3}$ closes the induction and proves \eqref{eq:9}.
+\end{proof}
+
+We next prove the triple-root property of $F_{M}(X) := \sum_{s=0}^{2M} (X + M - 2s) \binom{X + M}{s}^{3} \in \mathbb{Q}[X]$, a polynomial of degree at most $6M + 1$.
+
+\begin{lemma}\label{lem:triple-root}
+\emph{(Triple-root shift congruence and oddness of $F_{M}$).}
+\begin{enumerate}
+\item For every integer $L \ge 0$, the polynomial $S_{L}(X) := \sum_{s=0}^{L} (X + L - 2s)\binom{X + L}{s}^{3} \in \mathbb{Q}[X]$ satisfies $X^{3} \mid \bigl(S_{L}(X) - (-1)^{L} X\bigr)$.
+\item For every integer $M \ge 0$ and every integer $j \in [-M, M]$, $(X - j)^{3} \mid \bigl(F_{M}(X) - (-1)^{M + j} (X - j)\bigr)$ in $\mathbb{Q}[X]$ (interpreting $(-1)^{M + j} = (-1)^{M}(-1)^{|j|}$).
+\item For every integer $M \ge 0$, $F_{M}(-X) = -F_{M}(X)$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) For any $y \in \mathbb{Q}$ and $k \ge 0$, set $W(y, k) := 0$ if $k = 0$ and $W(y, k) := (3y + 2)\binom{y}{k - 1}^{3}$ if $k \ge 1$. Using $\binom{y + 1}{k} = \frac{y + 1}{y + 1 - k}\binom{y}{k}$ and $\binom{y}{k} = \frac{y + 1 - k}{k}\binom{y}{k - 1}$ for $k \ge 1$, direct expansion checks the single-line polynomial identity
+
+\begin{equation*}
+2(y + 1 - 2k)(y + 1)^{3} + (y - 2k)(y + 1 - k)^{3} + (y - 2k + 2) k^{3} = (3y + 2)\bigl((y + 1 - k)^{3} - k^{3}\bigr),
+\end{equation*}
+
+which holds for every $k \ge 0$ (including $k = 0$) and yields
+
+\begin{equation}\label{eq:38}
+2(y + 1 - 2k)\binom{y + 1}{k}^{3} + (y - 2k)\binom{y}{k}^{3} + (y - 2(k - 1))\binom{y}{k - 1}^{3} = W(y, k + 1) - W(y, k).
+\end{equation}
+
+Putting $y = x + n$ and summing \eqref{eq:38} over $0 \le k \le n + 1$ telescopes the right-hand side to $(3(x + n) + 2)\binom{x + n}{n + 1}^{3}$, while splitting off the $k = n + 1$ term $(x - n - 2)\binom{x + n}{n + 1}^{3}$ of the middle sum yields the polynomial identity
+
+\begin{equation}\label{eq:39}
+2\bigl(S_{n + 1}(X) + S_{n}(X)\bigr) = (2X + 4n + 4) \binom{X + n}{n + 1}^{3}.
+\end{equation}
+
+Since $X$ is the $j = n$ factor of $\prod_{j=0}^{n} (X + n - j)$, we have $X \mid \binom{X + n}{n + 1}$ and hence $X^{3} \mid \binom{X + n}{n + 1}^{3}$ in $\mathbb{Q}[X]$. Thus \eqref{eq:39} gives $S_{n + 1}(X) \equiv -S_{n}(X) \pmod{X^{3}}$ for all $n \ge 0$; since $S_{0}(X) = X$, induction on $L$ proves $S_{L}(X) \equiv (-1)^{L} X \pmod{X^{3}}$.
+
+(2) Fix $j \in [-M, M]$ and set $L := M + j \in [0, 2M]$. In $F_{M}(X + j) = \sum_{s=0}^{2M} (X + L - 2s)\binom{X + L}{s}^{3}$, every summand with $L + 1 \le s \le 2M$ contains the factor $X$ inside $\binom{X + L}{s}$ (at index $L$ of $0 \le i \le s - 1$), so $X^{3}$ divides its cube. Discarding $s > L$ leaves $S_{L}(X)$, which is congruent to $(-1)^{L} X \pmod{X^{3}}$ by (1). Composing with $X - j$ proves (2).
+
+(3) Put $G(X) := F_{M}(X) + F_{M}(-X)$. For every $j \in [-M, M]$, composing (2) at $-j$ with $-X$ gives $(X - j)^{3} \mid \bigl(F_{M}(-X) + (-1)^{M - j}(X - j)\bigr)$; since $(-1)^{M + j} = (-1)^{M - j}$, adding yields $(X - j)^{3} \mid G(X)$. Because the $2M + 1$ polynomials $(X - j)^{3}$ ($-M \le j \le M$) are pairwise coprime in $\mathbb{Q}[X]$, their product of degree $3(2M + 1) = 6M + 3$ divides $G(X)$. Since $\deg G \le 6M + 1 < 6M + 3$, we must have $G = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zeilberger}(2)]
+We induct on $M \ge 0$. For $M = 0$, $F_{0}(x) = x$ and the sum in \eqref{eq:10} is empty. Suppose \eqref{eq:10} holds for $m \ge 0$ and put $K := m + 1 \ge 1$. Consider the polynomial
+
+\begin{equation*}
+D(X) := (-1)^{K} F_{K}(X) - (-1)^{m} F_{m}(X) \in \mathbb{Q}[X],
+\end{equation*}
+
+together with $B(X) := \prod_{j=-m}^{m} (X - j)^{3} = X^{3} \prod_{j=1}^{m} (X^{2} - j^{2})^{3}$, which is monic of degree $6m + 3$ and satisfies $B(-X) = -B(X)$. For every $j \in [-m, m]$, Lemma~\ref{lem:triple-root}(2) gives both $(-1)^{K} F_{K}(X) \equiv (-1)^{j}(X - j) \pmod{(X - j)^{3}}$ and $(-1)^{m} F_{m}(X) \equiv (-1)^{j}(X - j) \pmod{(X - j)^{3}}$, so $(X - j)^{3} \mid D(X)$. By pairwise coprimality, $D(X) = B(X) Q(X)$ for a unique $Q \in \mathbb{Q}[X]$. Since $\deg F_{K} \le 6K + 1 = 6m + 7$ and $\deg F_{m} \le 6m + 1$, we have $\deg Q \le 4$; since $D(-X) = -D(X)$ by Lemma~\ref{lem:triple-root}(3) and $B(-X) = -B(X)$, cancelling $B \neq 0$ yields $Q(-X) = Q(X)$, so $Q(X) = c_{0} + c_{2} X^{2} + c_{4} X^{4}$.
+
+To determine $c_{4}$ and $c_{2}$, isolate the top summand $s = 2K$ of $(-1)^{K} F_{K}(X)$: all remaining summands $0 \le s \le 2K - 1$ have degree at most $1 + 3(2K - 1) = 6m + 4$, as does $F_{m}(X)$, whereas for $s = 2K$ the factors of $\binom{X + K}{2K}$ are $X + K$ (at $i = 0$) together with $X + K - (r + 1) = X - (r - m)$ for $0 \le r \le 2m$ (which is $\prod_{j=-m}^{m} (X - j)$), and the linear prefactor is $X + K - 4K = X - 3K$. Setting $\alpha := (-1)^{K} / \mathrm{fac}(2K)^{3}$, the $s = 2K$ summand equals
+
+\begin{equation*}
+\alpha\, B(X)\, (X - 3K)(X + K)^{3} = \alpha\, B(X)\bigl(X^{4} - 6 K^{2} X^{2} - 8 K^{3} X - 3 K^{4}\bigr).
+\end{equation*}
+
+Hence $B(X)\bigl(Q(X) - \alpha(X - 3K)(X + K)^{3}\bigr)$ has degree at most $6m + 4$, forcing $\deg\bigl(Q(X) - \alpha(X - 3K)(X + K)^{3}\bigr) \le 1$; comparing coefficients of $X^{4}$ and $X^{2}$ immediately yields $c_{4} = \alpha$ and $c_{2} = -6 K^{2} \alpha$.
+
+To determine $c_{0}$, evaluate $D(X) = B(X) Q(X)$ at $X = K$:
+\begin{itemize}
+\item $F_{K}(K) = \sum_{s=0}^{2K} (2K - 2s) \binom{2K}{s}^{3} = 0$ by reversing $s \mapsto 2K - s$;
+\item $F_{m}(K) = \sum_{s=0}^{2m} (2m + 1 - 2s)\binom{2m + 1}{s}^{3} = -(-(2m + 1))\binom{2m + 1}{2m + 1}^{3} = 2m + 1 = 2K - 1$, since adding the $s = 2m + 1$ term gives $0$ by reversing $s \mapsto 2m + 1 - s$;
+\item $B(K) = \prod_{j=-m}^{m} (K - j)^{3} = \mathrm{fac}(2m + 1)^{3} = \mathrm{fac}(2K - 1)^{3}$.
+
+\end{itemize}
+Since $\mathrm{fac}(2K) = 2K\,\mathrm{fac}(2K - 1)$, we have $\mathrm{fac}(2K - 1)^{3} \alpha = (-1)^{K} / (8 K^{3})$. Substituting into $-( -1)^{m}(2K - 1) = (-1)^{K}(2K - 1) = B(K)(c_{0} - 6 K^{4} \alpha + K^{4} \alpha) = \mathrm{fac}(2K - 1)^{3}(c_{0} - 5 K^{4} \alpha)$ gives $c_{0} - 5 K^{4} \alpha = 8 K^{3}(2K - 1) \alpha = (16 K^{4} - 8 K^{3}) \alpha$, and therefore $c_{0} = (21 K - 8) K^{3} \alpha$. Thus
+
+\begin{equation*}
+Q(X) = \frac{(-1)^{K}}{\mathrm{fac}(2K)^{3}} K^{3} \left((21K - 8) - \frac{6 X^{2}}{K} + \frac{X^{4}}{K^{3}}\right).
+\end{equation*}
+
+Finally, $B(X) = X^{3} (-1)^{m} \mathrm{fac}(m)^{6} \prod_{j=1}^{m} (1 - X^{2} / j^{2})^{3}$, so $(-1)^{K} \mathrm{fac}(m)^{6} (-1)^{m} K^{3} / \mathrm{fac}(2K)^{3} = -\mathrm{fac}(K)^{6} / (K^{3} \mathrm{fac}(2K)^{3}) = -1 / (K^{3} \binom{2K}{K}^{3})$, giving
+
+\begin{equation*}
+D(x) = -x^{3} \frac{(21K - 8) - 6 x^{2} / K + x^{4} / K^{3}}{K^{3} \binom{2K}{K}^{3}} \prod_{j=1}^{K - 1} \left(1 - \frac{x^{2}}{j^{2}}\right)^{3}.
+\end{equation*}
+
+Adding this to the induction hypothesis at $m$ yields \eqref{eq:10} at $K = m + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zeilberger}(3)]
+Let $p \equiv 1 \pmod{3}$ be prime (so $p \ge 7$), and put $M := (p - 1)/3 \ge 2$, which is even because $p$ is odd. Note $2(2M + 1) - 1 = 4M + 1 = p + M$. By Theorem~\ref{thm:zeilberger}(1) at $n = 2M + 1$, $S(2M) = 8 F_{M}(p)$. By Theorem~\ref{thm:main}(1) at $a = 1$, $S(2M) \equiv 8p \pmod{p^{5}}$; since $\gcd(p, 8) = 1$, $F_{M}(p) \equiv p \pmod{p^{5}}$. On the other hand, since $M$ is even, Theorem~\ref{thm:zeilberger}(2) at $x = p$ gives $F_{M}(p) = p - p^{3} \mathcal{S}$, where $\mathcal{S}$ is the sum on the right-hand side of \eqref{eq:10} at $x = p$. Therefore $p^{3} \mathcal{S} \equiv 0 \pmod{p^{5}}$, so $\mathcal{S} \equiv 0 \pmod{p^{2}}$. For every $1 \le k \le M$, we have $2k \le \frac{2}{3}(p - 1) < p$, so both $k$ and $\binom{2k}{k}$ are coprime to $p$; likewise every $1 \le j \le k - 1$ is coprime to $p$, so $\prod_{j=1}^{k - 1}(1 - p^{2} / j^{2})^{3} \equiv 1 \pmod{p^{2}}$ and $-6 p^{2} / k + p^{4} / k^{3} \equiv 0 \pmod{p^{2}}$. Hence the $k$-th summand of $\mathcal{S}$ is congruent modulo $p^{2}$ to $(21k - 8) / (k^{3} \binom{2k}{k}^{3})$, proving \eqref{eq:11}.
+\end{proof}
+
+\section{Full-block supercongruence, harmonic companion, and universal lifting}
+
+We first establish the three classical prime harmonic congruences needed in this section completely from first principles.
+
+\begin{lemma}\label{lem:prime-harm}
+\emph{(Prime harmonic, multiple-harmonic, and Bernoulli congruences).} For every prime $p \ge 5$:
+\begin{enumerate}
+\item $H_{p - 1}^{(2)} \equiv 0 \pmod{p}$, $H_{p - 1}^{(3)} \equiv 0 \pmod{p}$, and $H_{p - 1} \equiv -\frac{p}{2} H_{p - 1}^{(2)} \pmod{p^{3}}$ (in particular $H_{p - 1} \equiv 0 \pmod{p^{2}}$);
+\item $\sum_{k=1}^{p - 1} \frac{H_{k - 1}}{k^{2}} \equiv \frac{3}{2p} H_{p - 1}^{(2)} \pmod{p}$;
+\item $H_{p - 1}^{(2)} \equiv \frac{2}{3} p\, B_{p - 3} \pmod{p^{2}}$ (with $B_{p - 3} \in \mathbb{Z}_{(p)}$).
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Apply Lemma~\ref{lem:pp-harm}(2) at $a = 1$ ($q = p$), where $h_{r} = p^{r} H_{p - 1}^{(r)}$, and divide by $p^{2}$, $p^{3}$, and $p$ respectively.
+
+(2) First verify by induction on $n \ge 0$ that $\sum_{k=1}^{n} (-1)^{k - 1} \binom{n}{k} / k = H_{n}$: for the step $n \to n + 1$, writing $\binom{n + 1}{k} = \binom{n}{k} + \binom{n}{k - 1}$ and $\frac{1}{k}\binom{n}{k - 1} = \frac{1}{n + 1}\binom{n + 1}{k}$ yields $\sum_{k=1}^{n + 1} (-1)^{k - 1} \binom{n + 1}{k}/k = H_{n} + \frac{1}{n + 1}\sum_{k=1}^{n + 1} (-1)^{k - 1}\binom{n + 1}{k} = H_{n} + \frac{1}{n + 1} = H_{n + 1}$. Next, for $1 \le k \le p - 1$,
+
+\begin{equation*}
+(-1)^{k - 1} \frac{1}{p} \binom{p}{k} = \frac{1}{k} \prod_{j=1}^{k - 1} \left(1 - \frac{p}{j}\right) \equiv \frac{1 - p H_{k - 1}}{k} \pmod{p^{2}}.
+\end{equation*}
+
+Dividing by $k$ (coprime to $p$) and summing over $1 \le k \le p - 1$ gives
+
+\begin{equation*}
+\frac{1}{p} \sum_{k=1}^{p - 1} (-1)^{k - 1} \binom{p}{k} \frac{1}{k} \equiv H_{p - 1}^{(2)} - p \sum_{k=1}^{p - 1} \frac{H_{k - 1}}{k^{2}} \pmod{p^{2}}.
+\end{equation*}
+
+By the identity above at $n = p$, the left-hand side equals $\frac{1}{p}\bigl(H_{p} - \frac{(-1)^{p - 1}}{p}\bigr) = \frac{H_{p - 1}}{p}$ (since $p$ is odd and $H_{p} = H_{p - 1} + 1/p$). Substituting $H_{p - 1} / p \equiv -\frac{1}{2} H_{p - 1}^{(2)} \pmod{p^{2}}$ from (1) gives $p \sum_{k=1}^{p - 1} H_{k - 1} / k^{2} \equiv \frac{3}{2} H_{p - 1}^{(2)} \pmod{p^{2}}$, and dividing by $p$ proves (2).
+
+(3) For every $m \ge 1$, put $P_{m} := \sum_{k=1}^{p - 1} k^{m} \in \mathbb{Z}$. Faulhaber's formula gives
+
+\begin{equation}\label{eq:40}
+P_{m} = \frac{1}{m + 1} \sum_{i=0}^{m} \binom{m + 1}{i} B_{i}\, p^{m + 1 - i}.
+\end{equation}
+
+By strong induction on $r \in [0, p - 2]$, $B_{r} \in \mathbb{Z}_{(p)}$: for $r = 0$, $B_{0} = 1$; for $1 \le r \le p - 2$, take $m = r$ in \eqref{eq:40}, giving $(r + 1) P_{r} = (r + 1) B_{r} p + \sum_{i=0}^{r - 1} \binom{r + 1}{i} B_{i} p^{r + 1 - i}$; since $P_{r} \equiv 0 \pmod{p}$ (using a primitive root modulo $p$ as $1 \le r < p - 1$), $r + 1 \in \{2, \ldots, p - 1\}$ is coprime to $p$, and every $i < r$ has $B_{i} \in \mathbb{Z}_{(p)}$ and $r + 1 - i \ge 2$, dividing by $(r + 1) p$ gives $B_{r} \in \mathbb{Z}_{(p)}$. Now evaluate \eqref{eq:40} at $m = p - 3$:
+At $m = p - 3$ ($m + 1 = p - 2$, coprime to $p$), the $i = p - 3$ term is $B_{p - 3} p$, while every $0 \le i \le p - 4$ has $p - 2 - i \ge 2$ and $B_{i} \in \mathbb{Z}_{(p)}$, giving $P_{p - 3} \equiv B_{p - 3} p \pmod{p^{2}}$.
+
+Next consider the monic Lagrange polynomial $L(X) := \prod_{k=1}^{p - 1} (X - k) = \sum_{j=0}^{p - 1} a_{j} X^{j} \in \mathbb{Z}[X]$. In $(\mathbb{Z}/p\mathbb{Z})[X]$, $L(X) - (X^{p - 1} - 1)$ has degree strictly less than $p - 1$ and vanishes at all $p - 1$ nonzero elements of $\mathbb{Z}/p\mathbb{Z}$ by Fermat's little theorem, so $L(X) \equiv X^{p - 1} - 1 \pmod{p}$; in particular $p \mid a_{j}$ for every $1 \le j \le p - 2$, and $a_{0} = \mathrm{fac}(p - 1) \equiv -1 \pmod{p}$. Directly from the root expansion of $L(X)$ (since $p - 1$ is even), $a_{1} = -a_{0} H_{p - 1}$ and $a_{2} = \frac{1}{2} a_{0}\bigl(H_{p - 1}^{2} - H_{p - 1}^{(2)}\bigr)$. Summing $0 = L(k) / k^{2} = a_{0} k^{-2} + a_{1} k^{-1} + a_{2} + \sum_{j=3}^{p - 2} a_{j} k^{j - 2} + k^{p - 3}$ over $1 \le k \le p - 1$, every term with $3 \le j \le p - 2$ satisfies $1 \le j - 2 \le p - 4 < p - 1$, so $p \mid P_{j - 2}$ and $p \mid a_{j}$ imply $p^{2} \mid a_{j} P_{j - 2}$. Moreover $a_{1} = -a_{0} H_{p - 1} \equiv 0 \pmod{p^{2}}$ and $a_{2} \equiv -\frac{1}{2} a_{0} H_{p - 1}^{(2)} \pmod{p^{2}}$ by (1). Reducing modulo $p^{2}$ yields
+
+\begin{equation*}
+0 \equiv a_{0} H_{p - 1}^{(2)} + a_{1} H_{p - 1} + (p - 1) a_{2} + P_{p - 3} \equiv a_{0} H_{p - 1}^{(2)} - a_{2} + p\, B_{p - 3} \equiv \frac{3}{2} a_{0} H_{p - 1}^{(2)} + p\, B_{p - 3} \pmod{p^{2}},
+\end{equation*}
+
+since $a_{1} H_{p - 1} \equiv 0 \pmod{p^{4}}$ and $p a_{2} \equiv -\frac{1}{2} a_{0} p H_{p - 1}^{(2)} \equiv 0 \pmod{p^{2}}$ by (1). Finally, since $p \mid H_{p - 1}^{(2)}$ and $a_{0} \equiv -1 \pmod{p}$, we have $a_{0} H_{p - 1}^{(2)} \equiv -H_{p - 1}^{(2)} \pmod{p^{2}}$, so $\frac{3}{2} H_{p - 1}^{(2)} \equiv p\, B_{p - 3} \pmod{p^{2}}$. Multiplying by $\frac{2}{3} \in \mathbb{Z}_{(p)}$ proves (3).
+\end{proof}
+
+\begin{lemma}\label{lem:jacobsthal}
+\emph{(Jacobsthal factorial and binomial congruences).} For every prime $p \ge 5$ and integers $0 \le k \le m$, define the $p$-free factorial quotient $U(m) := \mathrm{fac}(mp) / \bigl(\mathrm{fac}(m)\, p^{m}\, \mathrm{fac}(p - 1)^{m}\bigr) \in \mathbb{Z}_{(p)}^{\times}$. Then
+
+\begin{equation}\label{eq:41}
+U(m) \equiv 1 - \frac{m(m^{2} - 1)}{6}\, p^{2} H_{p - 1}^{(2)} \pmod{p^{4}},
+\end{equation}
+
+and consequently
+
+\begin{equation}\label{eq:42}
+\binom{mp}{kp} \equiv \binom{m}{k} \left(1 - \frac{mk(m - k)}{2}\, p^{2} H_{p - 1}^{(2)}\right) \pmod{p^{4}},
+\end{equation}
+
+and for every $n \ge 1$ and $j \ge 0$ (uniformly, whether or not $p$ divides $n$, $j$, or $n + j$),
+
+\begin{equation}\label{eq:43}
+\binom{(n + j)p - 1}{jp} \equiv \binom{n - 1 + j}{j} \left(1 - \frac{nj(n + j)}{2}\, p^{2} H_{p - 1}^{(2)}\right) \pmod{p^{4}}.
+\end{equation}
+
+\end{lemma}
+\begin{proof}
+Grouping $1 \le t \le mp$ into blocks $t = rp + i$ ($0 \le r \le m - 1$, $1 \le i \le p$) cancels the $m$ multiples $(r + 1)p$ against $\mathrm{fac}(m) p^{m}$ and yields $U(m) = \prod_{r=0}^{m - 1} \prod_{i=1}^{p - 1} (1 + rp / i)$. Applying Lemma~\ref{lem:newton} to each block $\prod_{i=1}^{p - 1}(1 + rp / i)$ and inserting Lemma~\ref{lem:prime-harm}(1) gives
+
+\begin{equation*}
+\prod_{i=1}^{p - 1} \left(1 + \frac{rp}{i}\right) \equiv 1 + rp H_{p - 1} - \frac{r^{2} p^{2}}{2} H_{p - 1}^{(2)} \equiv 1 - \frac{r(r + 1)}{2} p^{2} H_{p - 1}^{(2)} \pmod{p^{4}},
+\end{equation*}
+
+since $r^{2} p^{2} H_{p - 1}^{2} \equiv 0 \pmod{p^{6}}$ and $r^{3} p^{3} H_{p - 1}^{(3)} \equiv 0 \pmod{p^{4}}$. Multiplying over $0 \le r \le m - 1$ (since $p^{2} H_{p - 1}^{(2)} \equiv 0 \pmod{p^{3}}$, all pairwise products of the error terms vanish modulo $p^{4}$) and applying $\sum_{r=0}^{m - 1} \frac{r(r + 1)}{2} = \frac{m(m^{2} - 1)}{6}$ proves \eqref{eq:41} (and in particular $U(m) \equiv 1 \pmod{p}$, so $U(m)^{-1} \in \mathbb{Z}_{(p)}$). Since $\binom{mp}{kp} = \binom{m}{k} U(m) / (U(k) U(m - k))$ and $(m^{3} - m) - (k^{3} - k) - ((m - k)^{3} - (m - k)) = 3mk(m - k)$, dividing by $6$ gives \eqref{eq:42}; specializing to $m = 2n$ and $k = n$ yields
+
+\begin{equation}\label{eq:44}
+\binom{2np}{np} \equiv \binom{2n}{n} \bigl(1 - n^{3} p^{2} H_{p - 1}^{(2)}\bigr) \pmod{p^{4}}.
+\end{equation}
+
+Likewise, $\binom{(n + j)p - 1}{jp} = \binom{n - 1 + j}{j} U(n + j) / (U(n) U(j))$ holds for all $n \ge 1$ and $j \ge 0$ (since $(n + j) \binom{(n + j)p - 1}{jp} = n \binom{(n + j)p}{jp}$ and $(n + j) \binom{n - 1 + j}{j} = n \binom{n + j}{j}$), so setting $m = n + j$ and $k = j$ yields \eqref{eq:43} uniformly even when $p \mid (n + j)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full-block-au}(1)]
+Fix a prime $p \ge 5$ and $n \ge 1$, and put $H := p^{2} H_{p - 1}^{(2)} \equiv 0 \pmod{p^{3}}$. By Theorem~\ref{thm:andersen-sec-diff}(1) at $np$ and at $n$,
+
+\begin{equation}\label{eq:45}
+S(np - 1) - p\, S(n - 1) = 4np \left(\binom{2np}{np} b(np) - \binom{2n}{n} b(n)\right).
+\end{equation}
+
+Decompose $b(np) = \sum_{k=0}^{np - 1} \binom{np - 1 + k}{k}^{2}$ into $n$ blocks $k = jp + i$ ($0 \le j \le n - 1$, $0 \le i \le p - 1$). Put $c_{j} := \binom{n - 1 + j}{j}$ and $d_{j} := \frac{1}{2} nj(n + j)$.
+\begin{itemize}
+\item For $i = 0$, squaring \eqref{eq:43} gives $\binom{(n + j)p - 1}{jp}^{2} \equiv c_{j}^{2}(1 - 2 d_{j} H) = c_{j}^{2} - nj(n + j) c_{j}^{2} H \pmod{p^{4}}$.
+\item For $1 \le i \le p - 1$, factor out the single multiple $(n + j)p$ in the numerator against $i$ in the denominator:
+
+\begin{equation*}
+\binom{(n + j)p - 1 + i}{jp + i} = \binom{(n + j)p - 1}{jp} \cdot \frac{(n + j)p}{i} \cdot \frac{\prod_{s=1}^{i - 1} \bigl(1 + (n + j)p / s\bigr)}{\prod_{s=1}^{i} \bigl(1 + jp / s\bigr)}.
+\end{equation*}
+
+Since $((n + j)p / i)^{2}$ already has valuation at least $2$, we need the remaining squared ratio modulo $p^{2}$. Modulo $p^{2}$, $\binom{(n + j)p - 1}{jp} \equiv c_{j}$ by \eqref{eq:43}, the numerator product is $1 + (n + j)p H_{i - 1}$, and the denominator product is $1 + jp H_{i} = 1 + jp H_{i - 1} + jp / i$, so the quotient squared is $c_{j}^{2}\bigl(1 + 2p(n H_{i - 1} - j / i)\bigr) \pmod{p^{2}}$. Multiplying by $(n + j)^{2} p^{2} / i^{2}$ and summing over $1 \le i \le p - 1$ via Lemma~\ref{lem:prime-harm}(1)--(2) yields
+
+\begin{equation*}
+\begin{aligned}
+\sum_{i=1}^{p - 1} \binom{(n + j)p - 1 + i}{jp + i}^{2}
+&\equiv (n + j)^{2} c_{j}^{2} \left(p^{2} H_{p - 1}^{(2)} + 2n p^{3} \sum_{i=1}^{p - 1} \frac{H_{i - 1}}{i^{2}} - 2j p^{3} H_{p - 1}^{(3)}\right) \\
+&\equiv (3n + 1)(n + j)^{2} c_{j}^{2} H \pmod{p^{4}}.
+\end{aligned}
+\end{equation*}
+
+\end{itemize}
+Adding $i = 0$ and $1 \le i \le p - 1$ across $0 \le j \le n - 1$ gives
+
+\begin{equation}\label{eq:46}
+b(np) - b(n) \equiv H \sum_{j=0}^{n - 1} \bigl((3n + 1)(n + j)^{2} - nj(n + j)\bigr) c_{j}^{2} \pmod{p^{4}}.
+\end{equation}
+
+We evaluate the sum in \eqref{eq:46} in closed form by a one-line WZ telescoping identity: define $K(0) := 0$ and $K(j) := n^{2}(2n + j)\binom{n - 1 + j}{j - 1}^{2}$ for $j \ge 1$. Since $n \binom{n + j}{j} = (n + j) c_{j}$ and $n \binom{n - 1 + j}{j - 1} = j c_{j}$, we have for every $j \ge 0$,
+
+\begin{equation*}
+\begin{aligned}
+K(j + 1) - K(j) &= \bigl((2n + j + 1)(n + j)^{2} - (2n + j) j^{2}\bigr) c_{j}^{2} \\
+&= \bigl(2 n^{3} + (5j + 1) n^{2} + (3 j^{2} + 2j) n + j^{2}\bigr) c_{j}^{2},
+\end{aligned}
+\end{equation*}
+
+while $(3n + 1)(n + j)^{2} - nj(n + j) - n^{3} = 2 n^{3} + (5j + 1) n^{2} + (3 j^{2} + 2j) n + j^{2}$ identically. Summing over $0 \le j \le n - 1$ telescopes $\sum_{j=0}^{n - 1} (K(j + 1) - K(j)) = K(n) = 3 n^{3} \binom{2n - 1}{n - 1}^{2} = \frac{3}{4} n^{3} \binom{2n}{n}^{2}$ and therefore gives
+
+\begin{equation}\label{eq:47}
+b(np) - b(n) \equiv \left(n^{3}\, b(n) + \frac{3}{4} n^{3} \binom{2n}{n}^{2}\right) H \pmod{p^{4}}.
+\end{equation}
+
+Inserting \eqref{eq:44} and \eqref{eq:47} into \eqref{eq:45} (and noting $H^{2} \equiv 0 \pmod{p^{6}}$ by Lemma~\ref{lem:prime-harm}(1)), the two terms $-n^{3} \binom{2n}{n} b(n) H$ and $+n^{3} \binom{2n}{n} b(n) H$ cancel identically modulo $p^{4}$, leaving
+
+\begin{equation*}
+\binom{2np}{np} b(np) - \binom{2n}{n} b(n) \equiv \frac{3}{4} n^{3} \binom{2n}{n}^{3} H \pmod{p^{4}}.
+\end{equation*}
+
+Multiplying by $4np$ elevates the modulus from $p^{4}$ to $p^{5}$ (uniformly, even if $p \mid n$) and yields
+
+\begin{equation*}
+S(np - 1) - p\, S(n - 1) \equiv 3 n^{4} p\, H \binom{2n}{n}^{3} = 3 n^{4} p^{3} H_{p - 1}^{(2)} \binom{2n}{n}^{3} \pmod{p^{5}}.
+\end{equation*}
+
+Finally, Lemma~\ref{lem:prime-harm}(3) implies $3 p^{3} H_{p - 1}^{(2)} \equiv 2 p^{4} B_{p - 3} \pmod{p^{5}}$, giving the second congruence in \eqref{eq:12}.
+\end{proof}
+
+\begin{lemma}\label{lem:tail}
+\emph{(Backward one-third tail expansion modulo $p^{5}$).} Let $p \equiv 1 \pmod{3}$ be prime, put $M := (p - 1)/3$, and let $n \ge 1$. Set
+
+\begin{equation*}
+\mathcal{Z}(p) := \sum_{r=1}^{M} \frac{21r - 8}{r^{3} \binom{2r}{r}^{3}}, \qquad \mathcal{A}(p) := \sum_{r=1}^{M} \frac{(21r - 8)(H_{2r - 1} - H_{r - 1}) - 7/2}{r^{3} \binom{2r}{r}^{3}}.
+\end{equation*}
+
+Then $(n - 1)p + 2M = (n - 1)p + (2p - 2)/3$ and
+
+\begin{equation}\label{eq:48}
+S(np - 1) - S\bigl((n - 1)p + 2M\bigr) \equiv n^{3} p^{3} \binom{2n}{n}^{3} \bigl(\mathcal{Z}(p) + 6 n p\, \mathcal{A}(p)\bigr) \pmod{p^{5}}.
+\end{equation}
+
+\end{lemma}
+\begin{proof}
+Since $p = 3M + 1 \ge 7$, reindexing $k = np - r$ ($1 \le r \le M$) writes the left-hand side of \eqref{eq:48} as $\sum_{r=1}^{M} (21(np - r) + 8)\binom{2(np - r)}{np - r}^{3}$. For any $1 \le r \le N$, induction on $r$ via $N \binom{2N}{N} = 2(2N - 1)\binom{2(N - 1)}{N - 1}$ and $r \binom{2r}{r} = 2(2r - 1)\binom{2(r - 1)}{r - 1}$ establishes the exact identity
+
+\begin{equation}\label{eq:49}
+\binom{2(N - r)}{N - r} = -\frac{N}{r \binom{2r}{r}} \binom{2N}{N} \frac{\prod_{j=1}^{r - 1} \bigl(1 - N / j\bigr)^{2}}{\prod_{j=1}^{2r - 1} \bigl(1 - 2N / j\bigr)}.
+\end{equation}
+
+(Notice that all $2r - 1$ factors in the denominator are negative, so the sign is uniformly $-1$ for every $r \ge 1$.) Take $N = np$. For every $1 \le r \le M$, we have $2r - 1 < 2r \le \frac{2}{3}(p - 1) < p$, so $r$, $\binom{2r}{r}$, and every $1 \le j \le 2r - 1$ are coprime to $p$. Thus $\frac{n^{3} p^{3}}{r^{3} \binom{2r}{r}^{3}} \equiv 0 \pmod{p^{3}}$, and it remains to expand $(21 np - (21r - 8))(-Q_{r})^{3}$ modulo $p^{2}$, where $Q_{r} := \binom{2np}{np} \prod_{j=1}^{r - 1}(1 - np / j)^{2} / \prod_{j=1}^{2r - 1}(1 - 2np / j)$. By \eqref{eq:42} at $m = 2n, k = n$ (and $p^{2} H_{p - 1}^{(2)} \equiv 0 \pmod{p^{3}}$), $\binom{2np}{np} \equiv \binom{2n}{n} \pmod{p^{2}}$. Moreover $\prod_{j=1}^{r - 1}(1 - np / j) \equiv 1 - np H_{r - 1} \pmod{p^{2}}$ and $\prod_{j=1}^{2r - 1}(1 - 2np / j) \equiv 1 - 2np H_{2r - 1} \pmod{p^{2}}$, so putting $\delta_{r} := H_{2r - 1} - H_{r - 1} \in \mathbb{Z}_{(p)}$,
+
+\begin{equation*}
+Q_{r} \equiv \binom{2n}{n}\bigl(1 + 2np\, \delta_{r}\bigr) \pmod{p^{2}}.
+\end{equation*}
+
+Cubing and multiplying by $-(21 np - (21r - 8)) = (21r - 8) - 21 np$ modulo $p^{2}$ yields
+
+\begin{equation*}
+\begin{aligned}
+\bigl((21r - 8) - 21 np\bigr) Q_{r}^{3} &\equiv \binom{2n}{n}^{3}\bigl((21r - 8)(1 + 6 np\, \delta_{r}) - 21 np\bigr) \\
+&= \binom{2n}{n}^{3}\left((21r - 8) + 6 np\Bigl((21r - 8)\delta_{r} - \frac{7}{2}\Bigr)\right) \pmod{p^{2}}.
+\end{aligned}
+\end{equation*}
+
+Multiplying by $n^{3} p^{3} / (r^{3} \binom{2r}{r}^{3}) \equiv 0 \pmod{p^{3}}$ and summing over $1 \le r \le M$ proves \eqref{eq:48}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full-block-au}(2) and Theorem~\ref{thm:lifting}]
+Let $p \equiv 1 \pmod{3}$ be prime (so $p \ge 7$) and $M := (p - 1)/3$, so $2M = (2p - 2)/3$. First set $n = 1$ (so $\binom{2}{1}^{3} = 8$ and $S(0) = 8$) and subtract \eqref{eq:48} from the first congruence of \eqref{eq:12}:
+
+\begin{equation*}
+S(2M) - 8p \equiv 24 p^{3} H_{p - 1}^{(2)} - 8 p^{3} \mathcal{Z}(p) - 48 p^{4} \mathcal{A}(p) \pmod{p^{5}}.
+\end{equation*}
+
+By Theorem~\ref{thm:main}(1) at $a = 1$, $S(2M) - 8p \equiv 0 \pmod{p^{5}}$, and by Theorem~\ref{thm:zeilberger}(3), $\mathcal{Z}(p) \equiv 0 \pmod{p^{2}}$ so $8 p^{3} \mathcal{Z}(p) \equiv 0 \pmod{p^{5}}$. Hence $48 p^{4} \mathcal{A}(p) \equiv 24 p^{3} H_{p - 1}^{(2)} \pmod{p^{5}}$. Since $p \ge 7$ is coprime to $48 = 2^{4} \cdot 3$, dividing by $48 p^{4}$ gives $\mathcal{A}(p) \equiv H_{p - 1}^{(2)} / (2p) \pmod{p}$, and inserting Lemma~\ref{lem:prime-harm}(3) gives $H_{p - 1}^{(2)} / (2p) \equiv \frac{1}{3} B_{p - 3} \pmod{p}$, proving both congruences in \eqref{eq:13}.
+
+Now let $J \ge 0$ be any integer and set $n := J + 1 \ge 1$. Subtracting \eqref{eq:48} from the first congruence of \eqref{eq:12} gives
+
+\begin{equation*}
+S\bigl(Jp + 2M\bigr) - p\, S(J) \equiv n^{3} p^{3} \binom{2n}{n}^{3} \Bigl(3n\, H_{p - 1}^{(2)} - \mathcal{Z}(p) - 6 np\, \mathcal{A}(p)\Bigr) \pmod{p^{5}}.
+\end{equation*}
+
+By \eqref{eq:11}, $\mathcal{Z}(p) \equiv 0 \pmod{p^{2}}$; by \eqref{eq:13}, $6 np\, \mathcal{A}(p) \equiv 6 np \cdot \frac{H_{p - 1}^{(2)}}{2p} = 3n\, H_{p - 1}^{(2)} \pmod{p^{2}}$, cancelling $3n\, H_{p - 1}^{(2)}$ identically modulo $p^{2}$. Multiplying by $n^{3} p^{3} \binom{2n}{n}^{3} \equiv 0 \pmod{p^{3}}$ yields $S(Jp + (2p - 2)/3) - p S(J) \equiv 0 \pmod{p^{5}}$ for every $J \ge 0$, proving Theorem~\ref{thm:lifting}.
+\end{proof}
+
+\section{Parity of the quotient sequence and numerical illustrations}
+
+\subsection{Proof of Proposition~\ref{prop:parity}}
+
+\begin{proof}[Proof of Proposition~\ref{prop:parity}]
+Let $n \ge 1$. Since $m^{2} \equiv m \pmod{2}$ for every integer $m$, the hockey-stick identity gives
+
+\begin{equation*}
+b(n) = \sum_{k=0}^{n - 1} \binom{n - 1 + k}{k}^{2} \equiv \sum_{k=0}^{n - 1} \binom{n - 1 + k}{k} = \binom{2n - 1}{n - 1} \pmod{2}.
+\end{equation*}
+
+Because $\binom{2n}{n} = 2 \binom{2n - 1}{n - 1}$ is positive, $\binom{2n - 1}{n - 1}$ is odd if and only if $v_{2}\bigl(\binom{2n}{n}\bigr) = 1$. By Kummer's theorem \cite{Kummer1852} (or Lucas's theorem \cite{Lucas1878}), $v_{2}(\binom{2n}{n}) = |K(n)|$, where $K(n) := \{i \ge 1 : 2(n \bmod 2^{i}) \ge 2^{i}\}$. For each $i \ge 1$, putting $d := 2^{i - 1}$, the binary division $n = 2d \lfloor n / (2d) \rfloor + d(\lfloor n / d \rfloor \bmod 2) + (n \bmod d)$ with $0 \le n \bmod d < d$ shows that $n \bmod 2^{i} \ge d$ if and only if $\lfloor n / 2^{i - 1} \rfloor \equiv 1 \pmod{2}$, i.e., the $(i - 1)$-st binary digit of $n$ equals $1$ (so $|K(n)|$ is the binary digit sum of $n$).
+
+If $n = 2^{r}$, then $\lfloor 2^{r} / 2^{i - 1} \rfloor$ is odd precisely for $i = r + 1$, so $K(n) = \{r + 1\}$ has cardinality $1$ and $b(n)$ is odd. Conversely, suppose $|K(n)| = 1$, say $K(n) = \{i_{0}\}$, and put $r := i_{0} - 1 \ge 0$. Write $n = 2^{v} u$ with $v = v_{2}(n)$ and $u \ge 1$ odd. Then $\lfloor n / 2^{v} \rfloor = u \equiv 1 \pmod{2}$, so $v + 1 \in K(n)$, forcing $v = r$. If $u \ge 2$, set $L := \lfloor \log_{2} u \rfloor \ge 1$, so $2^{L} \le u < 2^{L + 1}$ and $\lfloor u / 2^{L} \rfloor = 1$; then $\lfloor n / 2^{r + L} \rfloor = \lfloor u / 2^{L} \rfloor = 1$ puts $r + L + 1 \in K(n)$ with $r + L + 1 > r + 1 = i_{0}$, contradicting $K(n) = \{i_{0}\}$. Hence $u = 1$ and $n = 2^{r}$.
+\end{proof}
+
+\subsection{Numerical illustrations}
+
+Tables~\ref{tab:main}, \ref{tab:seq}, and~\ref{tab:third} illustrate the main results across small parameters; every entry has been verified by exact integer and rational arithmetic.
+
+\begin{table}[htbp]
+\centering
+\caption{Verification and sharpness of Theorem~\ref{thm:main} across all three prime-power regimes with $p^{a} \equiv 1 \pmod{3}$, with $q = p^{a}$, $N = \lfloor 2q/3 \rfloor$, $e = a + 5 + (-1)^{p}$, $v = v_{p}(S(N) - 8q)$, $r = p^{-e}(S(N) - 8q) \bmod p$, and $c = v_{p}(\binom{2N + 2}{N + 1})$. For every $(2, 2b)$, $r = 1$ in agreement with \eqref{eq:6}.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\hline
+$(p, a)$ & Regime & $q$ & $N$ & $e$ & $v$ & $r$ & $c$ \\
+\hline
+$(2, 2)$ & $p = 2$, even $a$ & $4$ & $2$ & $8$ & $8$ & $1$ & $2$ \\
+$(2, 4)$ & $p = 2$, even $a$ & $16$ & $10$ & $10$ & $10$ & $1$ & $3$ \\
+$(2, 6)$ & $p = 2$, even $a$ & $64$ & $42$ & $12$ & $12$ & $1$ & $4$ \\
+$(2, 8)$ & $p = 2$, even $a$ & $256$ & $170$ & $14$ & $14$ & $1$ & $5$ \\
+$(7, 1)$ & $p \equiv 1 \pmod{3}$ & $7$ & $4$ & $5$ & $5$ & $1$ & $1$ \\
+$(13, 1)$ & $p \equiv 1 \pmod{3}$ & $13$ & $8$ & $5$ & $5$ & $3$ & $1$ \\
+$(19, 1)$ & $p \equiv 1 \pmod{3}$ & $19$ & $12$ & $5$ & $5$ & $13$ & $1$ \\
+$(7, 2)$ & $p \equiv 1 \pmod{3}$ & $49$ & $32$ & $6$ & $6$ & $1$ & $2$ \\
+$(5, 2)$ & $p \equiv 2 \pmod{3}$, even $a$ & $25$ & $16$ & $6$ & $6$ & $2$ & $1$ \\
+$(11, 2)$ & $p \equiv 2 \pmod{3}$, even $a$ & $121$ & $80$ & $6$ & $6$ & $7$ & $1$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Initial terms of $S(n - 1)$, $a(n)$ (OEIS A173774 \cite{SunA173774}), $\binom{2n}{n}$, and Andersen's quotient $b(n) = a(n)/(4\binom{2n}{n}) = \mathrm{A112029}(n - 1)$ \cite{SloaneA112029}, illustrating Theorem~\ref{thm:andersen-sec-diff}(1) and Proposition~\ref{prop:parity}.}
+\label{tab:seq}
+\small
+\begin{tabular}{@{}rrrrrl@{}}
+\hline
+$n$ & $S(n - 1)$ & $a(n)$ & $\binom{2n}{n}$ & $b(n)$ & $b(n)$ odd \\
+\hline
+$1$ & $8$ & $8$ & $2$ & $1$ & Yes ($n = 2^{0}$) \\
+$2$ & $240$ & $120$ & $6$ & $5$ & Yes ($n = 2^{1}$) \\
+$3$ & $11040$ & $3680$ & $20$ & $46$ & No \\
+$4$ & $579040$ & $144760$ & $70$ & $517$ & Yes ($n = 2^{2}$) \\
+$5$ & $32135040$ & $6427008$ & $252$ & $6376$ & No \\
+$6$ & $1840474944$ & $306745824$ & $924$ & $82994$ & No \\
+$7$ & $107551604160$ & $15364514880$ & $3432$ & $1119210$ & No \\
+$8$ & $6373308427200$ & $796663553400$ & $12870$ & $15475205$ & Yes ($n = 2^{3}$) \\
+$9$ & $381560763355200$ & $42395640372800$ & $48620$ & $217994860$ & No \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Verification and sharpness of the $(p - 1)/3$ supercongruences \eqref{eq:11} and \eqref{eq:13} and the universal lifting congruence \eqref{eq:14} at $J = 1$ and $J = 2$ for the first five primes $p \equiv 1 \pmod{3}$, with $M = (p - 1)/3$ and $w_{J} = v_{p}(S(Jp + 2M) - p S(J))$.}
+\label{tab:third}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\hline
+$p$ & $M$ & $p^{-2}\mathcal{Z}(p) \bmod p$ & $\mathcal{A}(p) \bmod p$ & $\frac{1}{3} B_{p - 3} \bmod p$ & $w_{1}$ & $w_{2}$ \\
+\hline
+$7$ & $2$ & $5$ & $1$ & $1$ & $5$ & $5$ \\
+$13$ & $4$ & $6$ & $6$ & $6$ & $5$ & $5$ \\
+$19$ & $6$ & $18$ & $5$ & $5$ & $5$ & $5$ \\
+$31$ & $10$ & $4$ & $15$ & $15$ & $5$ & $5$ \\
+$37$ & $12$ & $22$ & $13$ & $13$ & $5$ & $5$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Formal verification in Lean}
+
+All results of this paper---Theorems~\ref{thm:main}, \ref{thm:andersen-sec-diff}, \ref{thm:zeilberger}, \ref{thm:full-block-au}, and~\ref{thm:lifting}, Proposition~\ref{prop:parity}, and every intermediate WZ identity, polynomial Chu--Vandermonde relation, prime-power harmonic congruence, Kummer carry estimate, strong-induction Vandermonde block lemma, Faulhaber--Lagrange--Bernoulli congruence, and Jacobsthal expansion in Sections~2--7---are formally verified end to end in the Lean proof assistant in \leandecl{OeisA173774.lean} (8,281 lines, namespace \leandecl{OeisA173774}).
+
+The formalization uses the single irreducible import \leandecl{Mathlib.NumberTheory.Bernoulli} from Mathlib (supplying \leandecl{bernoulli}, Faulhaber's formula, and transitively Kummer's carry theorem \leandecl{Nat.factorization\_choose}), introduces no custom axioms, unproven goals, or elevated heartbeat limits, and every one of the eighteen exported theorems depends solely on the three standard foundational axioms \leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}. Tables~\ref{tab:defs} and~\ref{tab:thms} list all eight public definitions and all eighteen exported theorems in strictly ascending line order with their exact source anchors in \leandecl{OeisA173774.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Public definitions in \leandecl{OeisA173774.lean} (namespace \leandecl{OeisA173774}).}
+\label{tab:defs}
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7.0cm}@{}}
+\hline
+Declaration & Line & Mathematical object \\
+\hline
+\leandecl{sunCubicSum} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L41}{L41} & Truncated cubic sum $S(N) = \sum_{k=0}^{N} (21k + 8)\binom{2k}{k}^{3}$ \\
+\leandecl{oeisA173774} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L46}{L46} & Mean sequence $a(n) = n^{-1} S(n - 1)$ (OEIS A173774) \\
+\leandecl{sunQuotient} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L51}{L51} & Andersen quotient $b(n) = \sum_{k=0}^{n - 1} \binom{n - 1 + k}{k}^{2}$ \\
+\leandecl{ratBinom} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L55}{L55} & Rational binomial coefficient $\binom{x}{k}$ for $x \in \mathbb{Q}$, $k \in \mathbb{N}$ \\
+\leandecl{genHarmonic} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L59}{L59} & Generalized harmonic number $H_{n}^{(r)} = \sum_{k=1}^{n} k^{-r}$ \\
+\leandecl{IsPadicZeroMod} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L64}{L64} & Localization congruence $x \equiv 0 \pmod{p^{e}}$ in $\mathbb{Z}_{(p)}$ \\
+\leandecl{zeilbergerThirdSum} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L69}{L69} & One-third Zeilberger sum $\mathcal{Z}(p)$ in \eqref{eq:11} \\
+\leandecl{auHarmonicThirdSum} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L75}{L75} & One-third harmonic companion sum $\mathcal{A}(p)$ in \eqref{eq:13} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in \leandecl{OeisA173774.lean} (namespace \leandecl{OeisA173774}).}
+\label{tab:thms}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.55cm}ll>{\raggedright\arraybackslash}p{4.95cm}@{}}
+\hline
+Theorem & Line & Result & Summary \\
+\hline
+\leandecl{andersen\_factorization} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L252}{L252} & Thm.~\ref{thm:andersen-sec-diff}(1) & $S(n - 1) = 4n\binom{2n}{n} b(n)$ \\
+\leandecl{oeisA173774\_eq\_four\_mul\_}\newline\hspace*{0.6em}\leandecl{centralBinom\_mul\_quotient} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L280}{L280} & Thm.~\ref{thm:andersen-sec-diff}(1) & $a(n) = 4\binom{2n}{n} b(n)$ for $n \ge 1$ \\
+\leandecl{alternating\_binomial\_sum\_}\newline\hspace*{0.6em}\leandecl{eq\_quotient} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L565}{L565} & Thm.~\ref{thm:andersen-sec-diff}(2) & Alternating sum \eqref{eq:7} for $(-1)^{N} b(N + 1)$ \\
+\leandecl{second\_difference\_identity} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L670}{L670} & Thm.~\ref{thm:andersen-sec-diff}(3) & Second-difference identity \eqref{eq:8} \\
+\leandecl{sun\_supercongruence\_odd} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L4377}{L4377} & Thm.~\ref{thm:main}(1) & Odd $p^{a} \equiv 1 \pmod{3}$ mod $p^{a + 4}$ \\
+\leandecl{sun\_supercongruence\_two\_}\newline\hspace*{0.6em}\leandecl{next\_term} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L4440}{L4440} & Thm.~\ref{thm:main}(2) & Exact $2$-adic next term \eqref{eq:6} mod $2^{2b + 7}$ \\
+\leandecl{sun\_supercongruence\_two} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L4498}{L4498} & Thm.~\ref{thm:main}(2) & Even $2^{a} \equiv 1 \pmod{3}$ mod $2^{a + 6}$ \\
+\leandecl{sun\_supercongruence} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L4525}{L4525} & Thm.~\ref{thm:main}(3) & Sun's conjecture \eqref{eq:4} mod $p^{a + 5 + (-1)^{p}}$ \\
+\leandecl{sun\_supercongruence\_two\_sharp} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L4542}{L4542} & Thm.~\ref{thm:main}(2) & Sharpness of $2^{2b + 6}$ for all $b \ge 1$ \\
+\leandecl{sun\_supercongruence\_odd\_sharp} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L4567}{L4567} & Thm.~\ref{thm:main}(4) & Odd sharpness at $(7, 1)$ and $(5, 2)$ \\
+\leandecl{cubic\_binomial\_sum\_identity} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L4687}{L4687} & Thm.~\ref{thm:zeilberger}(1) & Symmetric cubic reduction \eqref{eq:9} \\
+\leandecl{zeilberger\_polynomial\_}\newline\hspace*{0.6em}\leandecl{deformation} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L5205}{L5205} & Thm.~\ref{thm:zeilberger}(2) & Polynomial deformation \eqref{eq:10} \\
+\leandecl{zeilberger\_third\_}\newline\hspace*{0.6em}\leandecl{supercongruence} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L5648}{L5648} & Thm.~\ref{thm:zeilberger}(3) & $\mathcal{Z}(p) \equiv 0 \pmod{p^{2}}$ for $p \equiv 1 \pmod{3}$ \\
+\leandecl{sun\_full\_block\_supercongruence} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L7031}{L7031} & Thm.~\ref{thm:full-block-au}(1) & Full-block congruences \eqref{eq:12} mod $p^{5}$ \\
+\leandecl{au\_harmonic\_third\_}\newline\hspace*{0.6em}\leandecl{supercongruence} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L7996}{L7996} & Thm.~\ref{thm:full-block-au}(2) & $\mathcal{A}(p) \equiv (2p)^{-1} H_{p - 1}^{(2)} \pmod{p}$ \\
+\leandecl{au\_harmonic\_third\_bernoulli\_}\newline\hspace*{0.6em}\leandecl{supercongruence} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L8055}{L8055} & Thm.~\ref{thm:full-block-au}(2) & $\mathcal{A}(p) \equiv \frac{1}{3} B_{p - 3} \pmod{p}$ \\
+\leandecl{sun\_lifting\_supercongruence} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L8076}{L8076} & Thm.~\ref{thm:lifting} & $S(Jp + \frac{2p - 2}{3}) \equiv p S(J) \pmod{p^{5}}$ \\
+\leandecl{quotient\_odd\_iff\_isPowTwo} & \href{https://github.com/shubhamphal/oeis-a173774/blob/main/OeisA173774.lean#L8133}{L8133} & Prop.~\ref{prop:parity} & $b(n)$ odd iff $n = 2^{r}$ for $n \ge 1$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\begin{thebibliography}{99}
+
+\bibitem{AmdeberhanZeilberger1997}
+T.~Amdeberhan and D.~Zeilberger, \emph{Hypergeometric series acceleration via the WZ method}, Electron.\ J.\ Combin.\ \textbf{4} (1997), no.~2, Research Paper R3. \url{https://doi.org/10.37236/1318}
+
+\bibitem{Au2025}
+K.~C.~Au, \emph{Wilf--Zeilberger seeds and non-trivial hypergeometric identities}, J.\ Symbolic Comput.\ \textbf{130} (2025), 102421. \url{https://doi.org/10.1016/j.jsc.2025.102421}
+
+\bibitem{CosterVanHamme1991}
+M.~J.~Coster and L.~Van Hamme, \emph{Supercongruences of Atkin and Swinnerton-Dyer type for Legendre polynomials}, J.\ Number Theory \textbf{38} (1991), no.~3, 265--286. \url{https://doi.org/10.1016/0022-314X(91)90019-8}
+
+\bibitem{HessamiPilehrood2012}
+Kh.~Hessami Pilehrood and T.~Hessami Pilehrood, \emph{Congruences arising from Apery-type series for zeta values}, Adv.\ in Appl.\ Math.\ \textbf{49} (2012), no.~3--5, 218--238. \url{https://doi.org/10.1016/j.aam.2012.05.003}
+
+\bibitem{Kummer1852}
+E.~E.~Kummer, \emph{Ueber die Ergaenzungssaetze zu den allgemeinen Reciprocitaetsgesetzen}, J.\ Reine Angew.\ Math.\ \textbf{44} (1852), 93--146. \url{https://doi.org/10.1515/crll.1852.44.93}
+
+\bibitem{Lucas1878}
+E.~Lucas, \emph{Theorie des fonctions numeriques simplement periodiques}, Amer.\ J.\ Math.\ \textbf{1} (1878), no.~2, 184--196. \url{https://doi.org/10.2307/2369308}
+
+\bibitem{SloaneA112029}
+N.~J.~A.~Sloane, \emph{Sequence A112029 in The On-Line Encyclopedia of Integer Sequences}, published electronically. \url{https://oeis.org/A112029}
+
+\bibitem{Sun2009}
+Z.-W.~Sun, \emph{Open conjectures on congruences}, preprint, arXiv:0911.5665 (2009--2011). \url{https://arxiv.org/abs/0911.5665}
+
+\bibitem{SunA173774}
+Z.-W.~Sun, \emph{Sequence A173774 in The On-Line Encyclopedia of Integer Sequences}, published electronically (2010). \url{https://oeis.org/A173774}
+
+\bibitem{Sun2011}
+Z.-W.~Sun, \emph{Super congruences and Euler numbers}, Sci.\ China Math.\ \textbf{54} (2011), no.~12, 2509--2535. \url{https://doi.org/10.1007/s11425-011-4302-x}
+
+\bibitem{Sun2015}
+Z.-W.~Sun, \emph{A new series for $\pi^{3}$ and related congruences}, Internat.\ J.\ Math.\ \textbf{26} (2015), no.~8, 1550055. \url{https://doi.org/10.1142/S0129167X1550055X}
+
+\bibitem{Sun2019}
+Z.-W.~Sun, \emph{Open conjectures on congruences}, Nanjing Univ.\ J.\ Math.\ Biquarterly \textbf{36} (2019), no.~1, 1--99.
+
+\bibitem{SunTauraso2010}
+Z.-W.~Sun and R.~Tauraso, \emph{New congruences for central binomial coefficients}, Adv.\ in Appl.\ Math.\ \textbf{45} (2010), no.~1, 125--148. \url{https://doi.org/10.1016/j.aam.2010.01.001}
+
+\bibitem{WilfZeilberger1990}
+H.~S.~Wilf and D.~Zeilberger, \emph{Rational functions certify combinatorial identities}, J.\ Amer.\ Math.\ Soc.\ \textbf{3} (1990), no.~1, 147--158. \url{https://doi.org/10.1090/S0894-0347-1990-1007910-7}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,30 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA173774.andersen_factorization",
+    "OeisA173774.oeisA173774_eq_four_mul_centralBinom_mul_quotient",
+    "OeisA173774.alternating_binomial_sum_eq_quotient",
+    "OeisA173774.second_difference_identity",
+    "OeisA173774.sun_supercongruence_odd",
+    "OeisA173774.sun_supercongruence_two_next_term",
+    "OeisA173774.sun_supercongruence_two",
+    "OeisA173774.sun_supercongruence",
+    "OeisA173774.sun_supercongruence_two_sharp",
+    "OeisA173774.sun_supercongruence_odd_sharp",
+    "OeisA173774.cubic_binomial_sum_identity",
+    "OeisA173774.zeilberger_polynomial_deformation",
+    "OeisA173774.zeilberger_third_supercongruence",
+    "OeisA173774.sun_full_block_supercongruence",
+    "OeisA173774.au_harmonic_third_supercongruence",
+    "OeisA173774.au_harmonic_third_bernoulli_supercongruence",
+    "OeisA173774.sun_lifting_supercongruence",
+    "OeisA173774.quotient_odd_iff_isPowTwo"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,209 @@
+version: "v0.4"
+
+project:
+  name: oeis-a173774
+  description: >-
+    Lean 4 formalization proving Zhi-Wei Sun's prime-power cubic-binomial
+    supercongruence (Conjecture 1.3 eq. (1.18) in Sci. China Math. 54 (2011),
+    Conjecture A2(i) in arXiv:0911.5665, Conjecture 21(iii) in Nanjing Univ. J.
+    Math. Biquarterly 36 (2019), and OEIS A173774): for every prime p and
+    integer a >= 1 with p^a == 1 (mod 3),
+    sum_{k=0}^{floor(2*p^a/3)} (21*k + 8) * choose(2*k, k)^3 == 8*p^a
+    (mod p^{a + 5 + (-1)^p}), together with the exact two-term 2-adic
+    refinement modulo 2^{2b + 7} and sharpness across all three regimes, a
+    quadratic second-difference Chu-Vandermonde identity (including a
+    self-contained proof of Kasper Andersen's 2010 factorization), companion
+    (p - 1)/3 Zeilberger and harmonic-Bernoulli supercongruences, an all-J
+    lifting congruence modulo p^5 for primes p == 1 (mod 3), and the elementary
+    power-of-two parity companion for Andersen's quotient sequence.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.CO
+    - math.NT
+  msc2020:
+    - "05A10"
+    - "05A19"
+    - "11A07"
+    - "11B65"
+    - "11B68"
+
+sources:
+  - type: paper
+    title: "Super congruences and Euler numbers"
+    authors:
+      - Zhi-Wei Sun
+    location: "https://doi.org/10.1007/s11425-011-4302-x"
+    relationship: derived
+    note: >-
+      Primary published statement of Zhi-Wei Sun's prime-power supercongruence
+      (Conjecture 1.3, eq. (1.18), Sci. China Math. 54 (2011), no. 12,
+      2509-2535), also stated as Conjecture A2(i) in arXiv:0911.5665 and
+      Conjecture 21(iii) in Nanjing Univ. J. Math. Biquarterly 36 (2019),
+      no. 1, 1-99; also records Kasper Andersen's February 11, 2010
+      factorization as Lemma 4.1.
+    license: unknown
+    author_endorsement: none
+  - type: website
+    title: "OEIS A173774: The arithmetic mean of (21*k + 8)*binomial(2*k,k)^3 (k=0..n-1)."
+    authors:
+      - Zhi-Wei Sun
+    location: "https://oeis.org/A173774"
+    relationship: derived
+    note: >-
+      Entry in The On-Line Encyclopedia of Integer Sequences stating Zhi-Wei
+      Sun's prime-power supercongruence modulo p^{a + 5 + (-1)^p} for
+      p^a == 1 (mod 3), crediting Kasper Andersen for the background
+      divisibility by 4*choose(2*n, n) and identification of the quotient with
+      OEIS A112029(n - 1), and recording the power-of-two parity companion for
+      the quotient sequence.
+    license: CC-BY-SA-4.0
+    author_endorsement: none
+  - type: preprint
+    title: "Open conjectures on congruences"
+    authors:
+      - Zhi-Wei Sun
+    location: "https://arxiv.org/abs/0911.5665"
+    relationship: derived
+    note: >-
+      Compendium stating Zhi-Wei Sun's prime-power supercongruence as
+      Conjecture A2(i) and crediting Kasper Andersen (February 11, 2010) under
+      Conjecture B1 for the background factorization of OEIS A173774.
+    license: unknown
+    author_endorsement: none
+  - type: paper
+    title: "Proof of a prime-power cubic-binomial supercongruence of Zhi-Wei Sun (OEIS A173774)"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/oeis_a173774.pdf"
+    relationship: formalizes
+    note: >-
+      Companion exposition bundled at paper/oeis_a173774.tex and
+      paper/oeis_a173774.pdf with line-anchored correspondence to every public
+      declaration in OeisA173774.lean.
+    license: Apache-2.0
+    author_endorsement: coauthored
+
+status:
+  scope: complete
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind multi-agent proving harness
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: []
+
+review:
+  status: self-assessed
+  reviewers:
+    - Shubham Milind Phal
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), and independent comparator verification of all 18 exported
+    theorems against Challenge.lean.
+
+alignment:
+  namespace: OeisA173774
+  entrypoints:
+    - OeisA173774.lean
+    - Challenge.lean
+    - Solution.lean
+  definitions:
+    - lean: OeisA173774.sunCubicSum
+      source: "paper/oeis_a173774.pdf, Section 1.1, eq. (1)"
+      note: "OeisA173774.lean:L41. Truncated cubic central-binomial sum S(N) = sum_{k=0}^{N} (21*k + 8) * choose(2*k, k)^3."
+    - lean: OeisA173774.oeisA173774
+      source: "paper/oeis_a173774.pdf, Section 1.1, eq. (2)"
+      note: "OeisA173774.lean:L46. Arithmetic-mean sequence a(n) = S(n - 1) / n (OEIS A173774)."
+    - lean: OeisA173774.sunQuotient
+      source: "paper/oeis_a173774.pdf, Section 1.1, eq. (3)"
+      note: "OeisA173774.lean:L51. Kasper Andersen's quotient sequence b(n) = sum_{k=0}^{n-1} choose(n - 1 + k, k)^2 (OEIS A112029(n - 1))."
+    - lean: OeisA173774.ratBinom
+      source: "paper/oeis_a173774.pdf, Section 1.2"
+      note: "OeisA173774.lean:L55. Generalized rational binomial coefficient choose(x, k) for rational x and natural k."
+    - lean: OeisA173774.genHarmonic
+      source: "paper/oeis_a173774.pdf, Section 1.2"
+      note: "OeisA173774.lean:L59. Generalized harmonic number H_n^(r) = sum_{k=1}^{n} 1 / k^r over Q."
+    - lean: OeisA173774.IsPadicZeroMod
+      source: "paper/oeis_a173774.pdf, Section 1.2"
+      note: "OeisA173774.lean:L64. Rational p-adic localization congruence x == 0 (mod p^e) requiring gcd(p, den(x)) = 1 and p^e | num(x)."
+    - lean: OeisA173774.zeilbergerThirdSum
+      source: "paper/oeis_a173774.pdf, Theorem 1.3(3), eq. (11)"
+      note: "OeisA173774.lean:L69. One-third truncated Zeilberger sum sum_{r=1}^{(p-1)/3} (21*r - 8) / (r^3 * choose(2*r, r)^3)."
+    - lean: OeisA173774.auHarmonicThirdSum
+      source: "paper/oeis_a173774.pdf, Theorem 1.4(2), eq. (13)"
+      note: "OeisA173774.lean:L75. One-third truncated harmonic companion sum sum_{r=1}^{(p-1)/3} ((21*r - 8)*(H_{2r-1} - H_{r-1}) - 7/2) / (r^3 * choose(2*r, r)^3)."
+  statements:
+    - lean: OeisA173774.andersen_factorization
+      source: "paper/oeis_a173774.pdf, Theorem 1.2(1)"
+      note: "OeisA173774.lean:L252. Self-contained WZ proof of Kasper Andersen's 2010 background identity sum_{k<n} (21*k + 8) * choose(2*k, k)^3 = 4*n * choose(2*n, n) * b(n)."
+    - lean: OeisA173774.oeisA173774_eq_four_mul_centralBinom_mul_quotient
+      source: "paper/oeis_a173774.pdf, Theorem 1.2(1)"
+      note: "OeisA173774.lean:L280. Background identity a(n) = 4 * choose(2*n, n) * b(n) for all n >= 1 (due to Kasper Andersen, February 11, 2010)."
+    - lean: OeisA173774.alternating_binomial_sum_eq_quotient
+      source: "paper/oeis_a173774.pdf, Theorem 1.2(2), eq. (7)"
+      note: "OeisA173774.lean:L565. Alternating Chu-Vandermonde identity sum_{k=0}^{N} (-1)^k * choose(2*N + 1, k) * choose(N + k, k) = (-1)^N * b(N + 1)."
+    - lean: OeisA173774.second_difference_identity
+      source: "paper/oeis_a173774.pdf, Theorem 1.2(3), eq. (8)"
+      note: "OeisA173774.lean:L670. Exact quadratic second-difference Chu-Vandermonde identity decomposing 3 * b(2*M + 1) for every M >= 0."
+    - lean: OeisA173774.sun_supercongruence_odd
+      source: "paper/oeis_a173774.pdf, Theorem 1.1(1), eq. (5)"
+      note: "OeisA173774.lean:L4377. Odd prime-power case S(floor(2*p^a/3)) == 8*p^a (mod p^{a + 4}) for all odd primes p and a >= 1 with p^a == 1 (mod 3)."
+    - lean: OeisA173774.sun_supercongruence_two_next_term
+      source: "paper/oeis_a173774.pdf, Theorem 1.1(2), eq. (6)"
+      note: "OeisA173774.lean:L4440. Sharper two-term 2-adic supercongruence S(floor(2*2^{2b}/3)) == 8*2^{2b} + 2^{2b + 6} (mod 2^{2b + 7}) for all b >= 1."
+    - lean: OeisA173774.sun_supercongruence_two
+      source: "paper/oeis_a173774.pdf, Theorem 1.1(2)"
+      note: "OeisA173774.lean:L4498. Even prime-power case S(floor(2*2^a/3)) == 8*2^a (mod 2^{a + 6}) for all a >= 1 with 2^a == 1 (mod 3)."
+    - lean: OeisA173774.sun_supercongruence
+      source: "paper/oeis_a173774.pdf, Theorem 1.1(3), eq. (4)"
+      note: "OeisA173774.lean:L4525. Unconditional resolution of Zhi-Wei Sun's prime-power supercongruence Conjecture 1.3 eq. (1.18) (2011) / Conjecture A2(i) (arXiv:0911.5665) / Conjecture 21(iii) (2019) / OEIS A173774 across all primes p and a >= 1 with p^a == 1 (mod 3)."
+    - lean: OeisA173774.sun_supercongruence_two_sharp
+      source: "paper/oeis_a173774.pdf, Theorem 1.1(2)"
+      note: "OeisA173774.lean:L4542. Exact 2-adic sharpness 2^{2b + 6} | (S(floor(2*2^{2b}/3)) - 8*2^{2b}) and not 2^{2b + 7} | (S(floor(2*2^{2b}/3)) - 8*2^{2b}) for all b >= 1."
+    - lean: OeisA173774.sun_supercongruence_odd_sharp
+      source: "paper/oeis_a173774.pdf, Theorem 1.1(4)"
+      note: "OeisA173774.lean:L4567. Sharpness of the odd-prime exponent a + 4 in both residue classes modulo 3, witnessed at (p, a) = (7, 1) and (p, a) = (5, 2)."
+    - lean: OeisA173774.cubic_binomial_sum_identity
+      source: "paper/oeis_a173774.pdf, Theorem 1.3(1), eq. (9)"
+      note: "OeisA173774.lean:L4687. Symmetric cubic-binomial reduction S(n - 1) = 8 * sum_{s<n} (2*n - 1 - 2*s) * choose(2*n - 1, s)^3 for n >= 1."
+    - lean: OeisA173774.zeilberger_polynomial_deformation
+      source: "paper/oeis_a173774.pdf, Theorem 1.3(2), eq. (10)"
+      note: "OeisA173774.lean:L5205. Exact one-parameter rational polynomial identity linking F_M(x) to the truncated inverse-cubic Zeilberger series."
+    - lean: OeisA173774.zeilberger_third_supercongruence
+      source: "paper/oeis_a173774.pdf, Theorem 1.3(3), eq. (11)"
+      note: "OeisA173774.lean:L5648. One-third Zeilberger supercongruence sum_{r=1}^{(p-1)/3} (21*r - 8)/(r^3 * choose(2*r, r)^3) == 0 (mod p^2) for every prime p == 1 (mod 3)."
+    - lean: OeisA173774.sun_full_block_supercongruence
+      source: "paper/oeis_a173774.pdf, Theorem 1.4(1), eq. (12)"
+      note: "OeisA173774.lean:L7031. Full-block supercongruences for S(n*p - 1) - p*S(n - 1) modulo p^5 in terms of H_{p-1}^(2) and B_{p-3} for all primes p >= 5 and n >= 1."
+    - lean: OeisA173774.au_harmonic_third_supercongruence
+      source: "paper/oeis_a173774.pdf, Theorem 1.4(2), eq. (13)"
+      note: "OeisA173774.lean:L7996. One-third harmonic supercongruence A(p) == H_{p-1}^(2)/(2*p) (mod p) for every prime p == 1 (mod 3)."
+    - lean: OeisA173774.au_harmonic_third_bernoulli_supercongruence
+      source: "paper/oeis_a173774.pdf, Theorem 1.4(2), eq. (13)"
+      note: "OeisA173774.lean:L8055. Bernoulli form A(p) == B_{p-3}/3 (mod p) for every prime p == 1 (mod 3)."
+    - lean: OeisA173774.sun_lifting_supercongruence
+      source: "paper/oeis_a173774.pdf, Theorem 1.5, eq. (14)"
+      note: "OeisA173774.lean:L8076. Universal all-J lifting congruence S(J*p + (2*p - 2)/3) == p*S(J) (mod p^5) for every prime p == 1 (mod 3) and every J >= 0."
+    - lean: OeisA173774.quotient_odd_iff_isPowTwo
+      source: "paper/oeis_a173774.pdf, Proposition 1.6"
+      note: "OeisA173774.lean:L8133. Elementary parity companion from OEIS A173774: Andersen's quotient b(n) is odd if and only if n is a power of two (for n >= 1)."
